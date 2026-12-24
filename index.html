@@ -3,91 +3,99 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#181323">
-  <title>로사 원정대 · 비영리 팬게임</title>
-  <meta name="description" content="40종의 동료를 모아 87가지 조합을 발견하고, 네 전장과 32웨이브의 보스에 도전하세요.">
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="ko_KR">
-  <meta property="og:site_name" content="로사 원정대">
-  <meta property="og:title" content="로사 원정대 · 크로스오버 디펜스">
-  <meta property="og:description" content="40종의 동료를 모아 87가지 조합을 발견하고, 네 전장과 32웨이브의 보스에 도전하세요.">
-  <meta property="og:url" content="https://yena-929.github.io/rosa/">
-  <meta property="og:image" content="https://yena-929.github.io/rosa/assets/share/rosa-title-cover.jpg">
-  <meta property="og:image:type" content="image/jpeg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="로사, 프패, 소설가, 빰이 함께 등장하는 로사 원정대 타이틀 일러스트">
+  <meta name="theme-color" content="#111722">
+  <title>Monster Defense 46</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&amp;display=swap">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin>
-  <link rel="stylesheet" href="style.css?v=zunda-evolutions">
-  <script defer src="art.js?v=moonlit-rose-court"></script>
-  <script defer src="audio.js?v=battle-score-117"></script>
-  <script defer src="expedition.js?v=unit-weapons-1"></script>
-  <script defer src="game.js?v=fusion-121"></script>
-  <link rel="stylesheet" href="zunda.css?v=rotation-119">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body data-expedition>
-  <main id="game">
-    <header>
-      <span class="crest" aria-hidden="true">✦</span>
-      <h1>로사 원정대 <small>비영리 크로스오버 디펜스</small></h1>
-      <button id="help" aria-label="게임 방법" aria-haspopup="dialog">?</button>
-      <button id="fullscreen" type="button" aria-label="전체 화면" aria-pressed="false">⛶</button>
-      <button id="sound" aria-label="음악과 효과음" aria-pressed="false">♪</button>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-emblem"><span>46</span><i></i></div>
+        <div class="brand-copy"><div class="brand-name">MONSTER <b>DEFENSE</b></div><div class="brand-sub">ONE ROUND PROTOTYPE</div></div>
+      </div>
+      <div class="top-center"><span class="live-dot"></span><span id="connectionStatus">전장을 준비하고 있습니다</span></div>
+      <div class="top-stats">
+        <div class="top-stat"><span class="stat-icon coin-icon">✦</span><div><small>재화</small><b id="goldValue">900</b></div></div>
+        <div class="top-stat"><span class="stat-icon heart-icon">♥</span><div><small>수호 거점</small><b><span id="baseHpValue">100</span><em> / 100</em></b></div></div>
+      </div>
     </header>
-    <div id="saveNotice" role="status" hidden>다른 탭에서 진행 중입니다. <button id="reloadSave" type="button">최신 진행 불러오기</button></div>
-    <div class="battlefield-layout">
-      <section id="stats" aria-label="전투 현황">
-        <div class="stat wave"><span>웨이브</span><b id="wave">1</b></div>
-        <div class="stat gems"><span>보석</span><b id="gems">14</b></div>
-        <div class="stat stones"><span>연마석</span><b id="weaponStones">0</b></div>
-        <div class="stat gold"><span>골드</span><b id="gold">60</b></div>
-        <div class="stat life"><span>생명</span><b id="life">25</b></div>
-      </section>
-      <section id="boss" aria-label="보스 현황">
-        <div class="encounter-info">
-          <div class="field-status"><span id="regionName">별등불 협곡</span><span id="roundflag">전투 중</span></div>
-          <div class="boss-status"><div id="bosslabel">다음 보스 · 웨이브 4</div><div class="meter"><i id="bossbar"></i></div></div>
+
+    <main class="layout">
+      <aside class="panel roster-panel">
+        <div class="panel-heading">
+          <div><span class="eyebrow">YOUR GUARDIANS</span><h2>수비대 편성</h2></div>
+          <span class="count-pill"><b>23</b>명</span>
         </div>
-        <button id="recon" type="button" aria-label="다음 웨이브 정찰" aria-haspopup="dialog">정찰</button>
-      </section>
-      <div id="stage">
-        <canvas id="board" aria-label="로사 원정대 전투 필드"></canvas>
-        <div id="placement" aria-label="전장 배치 위치" hidden></div>
-        <div id="aimHint" role="status" hidden></div>
-        <div id="announcement" role="status"></div>
-        <div id="toast" role="status"></div>
-      </div>
-      <p id="waveSupply" class="wave-supply" role="status" aria-atomic="true"></p>
-    </div>
-    <div class="battle-sidebar">
-      <section id="roster" aria-label="나의 동료">
-        <div class="section-title"><span class="roster-heading">출전 <span id="count">0 / 8</span></span><button id="reserveTab" type="button" aria-pressed="false">대기 0</button><button id="autoDeploy" type="button" title="별 등급과 초당 공격 피해를 기준으로 출전 동료를 편성합니다">자동 배치</button><button id="autoFuse" type="button" title="하위 재료부터 조합해 완성 가능한 가장 강한 동료 한 명을 만듭니다">자동 조합</button><button id="auto" type="button" aria-pressed="false">자동 소환 <span id="autoStatus">OFF</span></button></div>
-        <div id="cards"></div>
-        <p id="autoRecruitFeed" class="auto-recruit-feed" role="status" aria-atomic="true"></p>
-      </section>
-      <footer>
-        <div class="actions">
-          <button id="summon" class="primary"><span aria-hidden="true">✦</span> 영입 <small>보석 2</small></button>
-          <button id="upgrade"><span aria-hidden="true">↟</span> 전체 공격 강화 <small id="upgradeCost">골드 30</small></button>
+        <p class="panel-description">전장에 출전시킬 캐릭터를 선택하세요.</p>
+        <div class="roster-toolbar">
+          <div class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="이름 검색" autocomplete="off"></div>
+          <select id="gradeFilter" aria-label="등급 필터"><option value="all">전체</option><option value="shinjang">신장 100–104</option><option value="200">불멸자 200</option></select>
         </div>
-        <div class="battle-orders"><button id="tactics" type="button" aria-pressed="false">전술 지령 <small id="tacticsCount">2 / 2</small></button></div>
-        <div class="subactions">
-          <button id="speed">1배속</button>
-          <button id="pause" aria-pressed="false">일시정지</button>
-          <button id="focus" aria-pressed="false">선두 우선</button>
+        <div class="roster-scroll"><div id="rosterGrid" class="roster-grid"></div></div>
+        <div class="roster-footer"><span><i class="tiny-dot blue"></i>수비팀 23</span><span>동일 캐릭터 중복 출전 가능</span></div>
+      </aside>
+
+      <section class="battle-column">
+        <div class="battle-topline">
+          <div class="round-label"><span class="round-number">01</span><div><small>시제품 전투</small><b>수정 협곡 방어전</b></div></div>
+          <div class="battle-progress"><div class="progress-copy"><span id="roundStatus">전투 준비</span><b><span id="enemyCount">0</span><em> / 23</em></b></div><div class="progress-track"><i id="roundProgress"></i></div></div>
+          <button id="soundToggle" class="icon-button" aria-label="효과음 켜기" title="효과음">♪</button>
         </div>
-        <div class="tactics"><button id="recipes" aria-haspopup="dialog">동료 조합표</button><button id="market" aria-haspopup="dialog">보급소</button><button id="backToTitle" type="button" aria-haspopup="dialog">타이틀로</button></div>
-        <div class="zunda-credit"><a href="wonderland.html">원더랜드 플레이</a><a href="https://zunko.jp/guideline.html">캐릭터 © SSS LLC.</a></div>
-      </footer>
-    </div>
-    <dialog id="modal" aria-labelledby="modalTitle">
-      <div class="panel">
-        <button id="close" aria-label="닫기" autofocus>×</button>
-        <div id="modalBody"></div>
-      </div>
-    </dialog>
-  </main>
+        <div class="arena-frame">
+          <canvas id="unity-canvas" tabindex="0" aria-label="3D 전투 화면"></canvas>
+          <div class="arena-vignette"></div>
+          <div class="arena-corner corner-tl"></div><div class="arena-corner corner-br"></div>
+          <div class="arena-loader" id="loader">
+            <div class="loader-mark">46</div><div class="loader-title">전장을 여는 중</div>
+            <div class="loader-track"><i id="loadProgress"></i></div><div class="loader-caption" id="loadCaption">3D 캐릭터와 전투 필드 불러오기</div>
+          </div>
+          <div class="arena-toast" id="arenaToast">수비 캐릭터를 선택하세요</div>
+          <button class="zoom-control zoom-in" id="zoomIn" aria-label="확대">+</button>
+          <button class="zoom-control zoom-out" id="zoomOut" aria-label="축소">−</button>
+          <div class="arena-legend"><span><i class="legend-blue"></i>수비 진영</span><span><i class="legend-red"></i>적 진영</span></div>
+        </div>
+        <div class="deployment-bar">
+          <div class="deployment-copy"><span class="eyebrow">DEPLOYMENT</span><b>출전 위치</b><small id="deployHint">캐릭터 선택 후 레인을 눌러 출전</small></div>
+          <div class="lane-buttons">
+            <button class="lane-button" data-lane="0"><span class="lane-index">01</span><span>상단</span><i>↗</i></button>
+            <button class="lane-button" data-lane="1"><span class="lane-index">02</span><span>중앙</span><i>→</i></button>
+            <button class="lane-button" data-lane="2"><span class="lane-index">03</span><span>하단</span><i>↘</i></button>
+          </div>
+          <button id="startButton" class="start-button" disabled><span class="start-icon">▶</span><span>전투 시작</span></button>
+        </div>
+      </section>
+
+      <aside class="panel detail-panel">
+        <div class="panel-heading detail-heading"><div><span class="eyebrow">UNIT DOSSIER</span><h2>캐릭터 정보</h2></div><button id="resetButton" class="reset-button" title="전투 초기화">↻</button></div>
+        <div class="unit-showcase" id="unitShowcase">
+          <div class="showcase-glow"></div><div class="showcase-sigil">✦</div>
+          <img id="unitPortrait" src="" alt="선택한 캐릭터 모델">
+          <div class="portrait-fallback" id="portraitFallback"><span>46</span><small>3D MODEL</small></div>
+          <span class="showcase-ring"></span>
+        </div>
+        <div class="unit-title-row"><div><span class="unit-id" id="unitId">ID —</span><h3 id="unitName">캐릭터를 선택하세요</h3></div><span class="grade-badge" id="gradeBadge">—</span></div>
+        <div class="unit-meta"><span id="unitGradeName">등급 대기 중</span><span class="meta-divider"></span><span>수비 타입</span></div>
+        <div class="unit-stats">
+          <div class="unit-stat"><div><span>공격력</span><b id="attackValue">—</b></div><div class="stat-meter"><i id="attackMeter"></i></div></div>
+          <div class="unit-stat"><div><span>생명력</span><b id="healthValue">—</b></div><div class="stat-meter health-meter"><i id="healthMeter"></i></div></div>
+          <div class="unit-stat"><div><span>출전 비용</span><b id="costValue">—</b></div><div class="stat-meter cost-meter"><i id="costMeter"></i></div></div>
+        </div>
+        <button id="inspectButton" class="inspect-button" disabled><span>⌖</span> 전장 모델 보기 <i>↗</i></button>
+        <div class="squad-summary">
+          <div class="summary-head"><span class="eyebrow">SQUAD</span><b><span id="deployedCount">0</span><em> / 5</em></b></div>
+          <div class="squad-slots" id="squadSlots"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="enemy-summary"><div class="enemy-orbit">◈</div><div><b>적 캐릭터 23종</b><small>수비대와 대치 중</small></div><span class="enemy-state">대기</span></div>
+        </div>
+      </aside>
+    </main>
+    <footer class="footer"><span>MONSTER DEFENSE 46</span><span>3D 캐릭터 기반 1라운드 플레이 프로토타입</span><span>휠 또는 핀치로 전장 확대</span></footer>
+    <div class="result-overlay" id="resultOverlay" hidden><div class="result-card"><span class="result-kicker">ROUND 01 COMPLETE</span><div class="result-mark" id="resultMark">✦</div><h2 id="resultTitle">방어 성공</h2><p id="resultCopy">수비대가 적의 진격을 막아냈습니다.</p><div class="result-stats"><div><small>처치</small><b id="resultKills">0</b></div><div><small>거점 체력</small><b id="resultHp">100</b></div></div><button id="playAgainButton" class="start-button">다시 플레이</button></div></div>
+  </div>
+  <script src="Build/index.html.loader.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>

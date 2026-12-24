@@ -1,0 +1,328 @@
+{
+  "title": "Monster Defense 46",
+  "rounds": 1,
+  "characters": [
+    {
+      "id": 500,
+      "name": "냉혈의 로쉬",
+      "grade": 200,
+      "prefab": "mob_srobot/mob_srobot01",
+      "team": "defense"
+    },
+    {
+      "id": 501,
+      "name": "로쉬 제1형태",
+      "grade": 200,
+      "prefab": "mob_srobot/mob_srobot02",
+      "team": "enemy"
+    },
+    {
+      "id": 502,
+      "name": "로쉬 제2형태",
+      "grade": 200,
+      "prefab": "mob_srobot/mob_srobot03",
+      "team": "defense"
+    },
+    {
+      "id": 503,
+      "name": "기암괴철 메르고",
+      "grade": 200,
+      "prefab": "mob_sgolem/mob_sgolem01",
+      "team": "enemy"
+    },
+    {
+      "id": 504,
+      "name": "메르고 제1형태",
+      "grade": 200,
+      "prefab": "mob_sgolem/mob_sgolem02",
+      "team": "defense"
+    },
+    {
+      "id": 505,
+      "name": "메르고 제2형태",
+      "grade": 200,
+      "prefab": "mob_sgolem/mob_sgolem03",
+      "team": "enemy"
+    },
+    {
+      "id": 506,
+      "name": "절명의 루미엔",
+      "grade": 200,
+      "prefab": "mob_sdragon/mob_sdragon01",
+      "team": "defense"
+    },
+    {
+      "id": 507,
+      "name": "루미엔 제1형태",
+      "grade": 200,
+      "prefab": "mob_sdragon/mob_sdragon02",
+      "team": "enemy"
+    },
+    {
+      "id": 508,
+      "name": "루미엔 제2형태",
+      "grade": 200,
+      "prefab": "mob_sdragon/mob_sdragon03",
+      "team": "defense"
+    },
+    {
+      "id": 509,
+      "name": "무법의 아비스",
+      "grade": 200,
+      "prefab": "mob_smonster/mob_smonster01",
+      "team": "enemy"
+    },
+    {
+      "id": 510,
+      "name": "아비스 제1형태",
+      "grade": 200,
+      "prefab": "mob_smonster/mob_smonster02",
+      "team": "defense"
+    },
+    {
+      "id": 511,
+      "name": "아비스 제2형태",
+      "grade": 200,
+      "prefab": "mob_smonster/mob_smonster03",
+      "team": "enemy"
+    },
+    {
+      "id": 512,
+      "name": "신검 미르",
+      "grade": 200,
+      "prefab": "mob_sgeneral/mob_sgeneral01",
+      "team": "defense"
+    },
+    {
+      "id": 513,
+      "name": "미르 제1형태",
+      "grade": 200,
+      "prefab": "mob_sgeneral/mob_sgeneral02",
+      "team": "enemy"
+    },
+    {
+      "id": 514,
+      "name": "미르 제2형태",
+      "grade": 200,
+      "prefab": "mob_sgeneral/mob_sgeneral03",
+      "team": "defense"
+    },
+    {
+      "id": 515,
+      "name": "신동 예음",
+      "grade": 200,
+      "prefab": "mob_slittlegirl/mob_slittlegirl01",
+      "team": "enemy"
+    },
+    {
+      "id": 516,
+      "name": "예음 제1형태",
+      "grade": 200,
+      "prefab": "mob_slittlegirl/mob_slittlegirl02",
+      "team": "defense"
+    },
+    {
+      "id": 517,
+      "name": "예음 제2형태",
+      "grade": 200,
+      "prefab": "mob_slittlegirl/mob_slittlegirl03",
+      "team": "enemy"
+    },
+    {
+      "id": 518,
+      "name": "암흑의 신 제라",
+      "grade": 200,
+      "prefab": "mob_sgod/mob_sgod01",
+      "team": "defense"
+    },
+    {
+      "id": 519,
+      "name": "제라 제1형태",
+      "grade": 200,
+      "prefab": "mob_sgod/mob_sgod02",
+      "team": "enemy"
+    },
+    {
+      "id": 520,
+      "name": "제라 제2형태",
+      "grade": 200,
+      "prefab": "mob_sgod/mob_sgod03",
+      "team": "defense"
+    },
+    {
+      "id": 850,
+      "name": "복수의 화사",
+      "grade": 100,
+      "prefab": "mob_efire/mob_efire01",
+      "team": "enemy"
+    },
+    {
+      "id": 851,
+      "name": "꼬마사또 단동",
+      "grade": 100,
+      "prefab": "mob_eraccoon/mob_eraccoon01",
+      "team": "defense"
+    },
+    {
+      "id": 852,
+      "name": "무극의 설호랑",
+      "grade": 100,
+      "prefab": "mob_emaster/mob_emaster01",
+      "team": "enemy"
+    },
+    {
+      "id": 853,
+      "name": "마성의 악사 묵현",
+      "grade": 100,
+      "prefab": "mob_eflute/mob_eflute01",
+      "team": "defense"
+    },
+    {
+      "id": 854,
+      "name": "만물의 명강",
+      "grade": 100,
+      "prefab": "mob_etrident/mob_etrident01",
+      "team": "enemy"
+    },
+    {
+      "id": 855,
+      "name": "염파선 마요",
+      "grade": 101,
+      "prefab": "mob_wsheep/mob_wsheep01",
+      "team": "defense"
+    },
+    {
+      "id": 856,
+      "name": "진패왕 흑권",
+      "grade": 101,
+      "prefab": "mob_wcow/mob_wcow01",
+      "team": "enemy"
+    },
+    {
+      "id": 857,
+      "name": "편검마녀 마화",
+      "grade": 101,
+      "prefab": "mob_wdog/mob_wdog01",
+      "team": "defense"
+    },
+    {
+      "id": 858,
+      "name": "염마 소호",
+      "grade": 101,
+      "prefab": "mob_wtiger/mob_wtiger01",
+      "team": "enemy"
+    },
+    {
+      "id": 859,
+      "name": "멸하지존 유진",
+      "grade": 101,
+      "prefab": "mob_wdragon/mob_wdragon01",
+      "team": "defense"
+    },
+    {
+      "id": 860,
+      "name": "철옹대장 야홍",
+      "grade": 102,
+      "prefab": "mob_dhong/mob_dhong01",
+      "team": "enemy"
+    },
+    {
+      "id": 861,
+      "name": "성천군자 카일",
+      "grade": 102,
+      "prefab": "mob_dkyle/mob_dkyle01",
+      "team": "defense"
+    },
+    {
+      "id": 862,
+      "name": "백오환녀 서령",
+      "grade": 102,
+      "prefab": "mob_dsummoner/mob_dsummoner01",
+      "team": "enemy"
+    },
+    {
+      "id": 863,
+      "name": "구천마령 소혼",
+      "grade": 102,
+      "prefab": "mob_dhon/mob_dhon01",
+      "team": "defense"
+    },
+    {
+      "id": 864,
+      "name": "파천마황 진카일",
+      "grade": 102,
+      "prefab": "mob_dzkyle/mob_dzkyle01",
+      "team": "enemy"
+    },
+    {
+      "id": 865,
+      "name": "작열화인 크레스",
+      "grade": 103,
+      "prefab": "mob_nkresnik/mob_nkresnik01",
+      "team": "defense"
+    },
+    {
+      "id": 866,
+      "name": "철완신병 페르미어",
+      "grade": 103,
+      "prefab": "mob_nferrmier/mob_nferrmier01",
+      "team": "enemy"
+    },
+    {
+      "id": 867,
+      "name": "살신성령 헤르바",
+      "grade": 103,
+      "prefab": "mob_nherba/mob_nherba01",
+      "team": "defense"
+    },
+    {
+      "id": 868,
+      "name": "몽환지존 에레나",
+      "grade": 103,
+      "prefab": "mob_nerena/mob_nerena01",
+      "team": "enemy"
+    },
+    {
+      "id": 869,
+      "name": "태초의 나투라스",
+      "grade": 103,
+      "prefab": "mob_nnaturas/mob_nnaturas01",
+      "team": "defense"
+    },
+    {
+      "id": 870,
+      "name": "별빛천성 제니&미니",
+      "grade": 104,
+      "prefab": "mob_ztwin/mob_ztwin01",
+      "team": "enemy"
+    },
+    {
+      "id": 871,
+      "name": "절대군림 라이칸",
+      "grade": 104,
+      "prefab": "mob_zlion/mob_zlion01",
+      "team": "defense"
+    },
+    {
+      "id": 872,
+      "name": "수호천성 타우르",
+      "grade": 104,
+      "prefab": "mob_zcow/mob_zcow01",
+      "team": "enemy"
+    },
+    {
+      "id": 873,
+      "name": "천년지애 베라",
+      "grade": 104,
+      "prefab": "mob_zpuppy/mob_zpuppy01",
+      "team": "defense"
+    },
+    {
+      "id": 874,
+      "name": "운명성좌 리비안",
+      "grade": 104,
+      "prefab": "mob_zrabbit/mob_zrabbit01",
+      "team": "enemy"
+    }
+  ]
+}
