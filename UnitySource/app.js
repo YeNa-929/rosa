@@ -106,11 +106,12 @@ async function load(){
    }).catch(()=>{});
  }
  $('go').onclick=()=>fight(null);
- let started=false;
+ let started=false,arena=null;
  function fight(enemy){
   if(started)return;
   if(!engine||team.length!==3){$('count').textContent=team.length!==3?'팀 편성에서 세 명을 먼저 선택하세요.':'게임 로딩 중입니다.';return;}
   started=true;opponent=enemy;
+  arena=localStorage.getItem('rosaNextArena')==='guild'?'guild':'round';
   
   const pool=roster.filter(c=>!team.includes(c));
 
@@ -119,10 +120,14 @@ async function load(){
   if(enemy)players.push(...enemy.ids.map(id=>roster.find(c=>c.id===id)));
   while(players.length<6)players.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
   mountHUD(players,$('nick').value.trim()||'아군',enemy?.name||'상대팀');
-  engine.SendMessage('DefenseGame','SetTeams',players.map(c=>c.id).join(',')+'|'+order()+(enemy?enemy.order:'301'));
+  engine.SendMessage('DefenseGame','SetTeams',players.map(c=>c.id).join(',')+'|'+order()+(enemy?enemy.order:'301')+'|'+arena);
   $('go').disabled=true;
  };
  window.addEventListener('defense-event',({detail:d})=>{
+  if(arena){
+   try{localStorage.setItem('rosaNextArena',arena==='round'?'guild':'round')}catch{}
+   arena=null;
+  }
   $('pick').hidden=true;$('hud').hidden=false;
   paintHUD(d);
   if(d.result&&!finished){
@@ -131,7 +136,7 @@ async function load(){
    $('result').showModal();
   }
  });
- engine=await createUnityInstance($('game'),{dataUrl:'Build/index.html.data?v=17',frameworkUrl:'Build/index.html.framework.js?v=7',codeUrl:'Build/index.html.wasm?v=16',companyName:'YeNa-929',productName:'TeamDuel46',productVersion:'3'},p=>$('go').textContent='준비 '+Math.round(100*p)+'%');
+ engine=await createUnityInstance($('game'),{dataUrl:'Build/index.html.data?v=18',frameworkUrl:'Build/index.html.framework.js?v=7',codeUrl:'Build/index.html.wasm?v=18',companyName:'YeNa-929',productName:'TeamDuel46',productVersion:'3'},p=>$('go').textContent='준비 '+Math.round(100*p)+'%');
  $('go').textContent='무작위 대전';update();
 }
 load().catch(e=>{$('names').textContent='불러오기 실패 · '+e.message});

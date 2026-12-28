@@ -19,8 +19,16 @@ public static class BuildWeb
             map.transform.position=(map.transform.position-new Vector3(0,.13399887f,-12.135408f))*mapScale;
             map.transform.localScale*=mapScale;
         }
+        var guild=System.Array.FindAll(scene.GetRootGameObjects(),o=>o.activeSelf);
+        Scene circle=EditorSceneManager.OpenScene("Assets/Arena/BG/unity/PvP/Team_PVP_A02.unity",OpenSceneMode.Additive);
+        var round=System.Array.FindAll(circle.GetRootGameObjects(),o=>o.activeSelf);
+        foreach(var item in round)item.SetActive(false);
+        SceneManager.MergeScenes(circle,scene);
+        SceneManager.SetActiveScene(scene);
         GameObject root = new GameObject("DefenseGame");
-        root.AddComponent<DefenseGame>();
+        var game=root.AddComponent<DefenseGame>();
+        game.guildRoots=guild;
+        game.roundRoots=round;
         foreach(var go in scene.GetRootGameObjects()){
             foreach(var camera in go.GetComponentsInChildren<Camera>(true))camera.enabled=false;
             foreach(var t in go.GetComponentsInChildren<Transform>(true))GameObjectUtility.RemoveMonoBehavioursWithMissingScript(t.gameObject);

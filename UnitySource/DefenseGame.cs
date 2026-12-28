@@ -23,6 +23,7 @@ public class DefenseGame : MonoBehaviour
     Unit[] units;
     Character[] pool;
     GameObject lineup;
+    public GameObject[] guildRoots,roundRoots;
 
     void Awake(){
         units=JsonUtility.FromJson<Data>(Resources.Load<TextAsset>("BattleData").text).units;
@@ -33,6 +34,11 @@ public class DefenseGame : MonoBehaviour
         var parts=csv.Split('|'); var ids=parts[0].Split(',').Select(s=>int.TryParse(s,out int n)?n:-1).ToArray();
         if(ids.Length!=6 || ids.Take(3).Distinct().Count()!=3 || ids.Skip(3).Distinct().Count()!=3 ||
            ids.Any(id=>!pool.Any(c=>c.id==id)))return;
+        bool round=parts.Length>2&&parts[2]=="round";
+        foreach(var obj in guildRoots)obj.SetActive(!round);
+        foreach(var obj in roundRoots)obj.SetActive(round);
+        Duel.Round=round;
+        float startX=round?4.45f:5.3f,startZ=round?2.85f:3.45f;
         var next=new GameObject("Teams");
         next.SetActive(false);
         var fighters=new Duel.Fighter[6];
@@ -42,7 +48,7 @@ public class DefenseGame : MonoBehaviour
                 var u=units.First(p=>p.id==c.id);
                 int side=i<3?1:-1;
                 var obj=Instantiate(Resources.Load<GameObject>("Units/"+c.prefab),
-                    Duel.Inside(new Vector3(-5.3f*side,Duel.FloorY,i%3==1?3.45f:i%3==2?-3.45f:0)),
+                    Duel.Inside(new Vector3(-startX*side,Duel.FloorY,i%3==1?startZ:i%3==2?-startZ:0)),
                     Quaternion.Euler(0,side*90,0),next.transform);
                 var anim=obj.GetComponentInChildren<Animation>(true);
                 if(!anim)anim=obj.AddComponent<Animation>();

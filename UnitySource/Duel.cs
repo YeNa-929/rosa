@@ -16,8 +16,15 @@ public partial class Duel : MonoBehaviour {
   public Vector3 pos=>t.position;
   public void Play(string n){if(anim[n]!=null&&!anim.IsPlaying(n))anim.CrossFade(n,.1f);}
  }
- public const float FloorY=0f;
+ public static bool Round;
+ public static float FloorY=>Round ? -3.7845564f : 0f;
  public static Vector3 Inside(Vector3 p){
+  if(Round){
+   p.y=0;
+   p=Vector3.ClampMagnitude(p,5.35f);
+   p.y=FloorY;
+   return p;
+  }
   p.x=Mathf.Clamp(p.x,-6.65f,6.65f);
   p.z=Mathf.Clamp(p.z,-5.4f,5.4f);
   float bevel=Mathf.Max(0,Mathf.Abs(p.x)+Mathf.Abs(p.z)-11.1f)*.5f;
@@ -38,12 +45,15 @@ public partial class Duel : MonoBehaviour {
   if(!cam){
    foreach(var c in Camera.allCameras)c.enabled=false;
    cam=new GameObject("Match").AddComponent<Camera>();
-   cam.orthographic=true;var center=new Vector3(0,FloorY+1.04f,0);cam.transform.position=center+new Vector3(0,16,-18);
-   cam.transform.LookAt(center);
+   cam.orthographic=true;
+
    RenderSettings.fog=false;
    RenderSettings.ambientLight=Color.gray;
    var l=cam.gameObject.AddComponent<Light>();l.type=LightType.Directional;l.intensity=.85f;
   }
+  var center=new Vector3(0,FloorY+1.04f,0);
+  cam.transform.position=center+new Vector3(0,16,-18);
+  cam.transform.LookAt(center);
  }
  [DllImport("__Internal")] static extern void MarkUnit(int i,float x,float y,float hp);
  void LateUpdate(){
@@ -89,7 +99,7 @@ public partial class Duel : MonoBehaviour {
   }
   float span=0;
   foreach(var unit in all)if(unit.hp>0)span=Mathf.Max(span,Mathf.Abs(unit.pos.x));
-  float zoom=Mathf.Max(6.1f,(Mathf.Max(4.1f,span)+1.15f)/cam.aspect);
+  float zoom=Mathf.Max(Round?5.35f:6.1f,(Mathf.Max(Round?3.65f:4.1f,span)+1.15f)/cam.aspect);
   cam.orthographicSize=zoom>=cam.orthographicSize||Time.time<end-90f?zoom:Mathf.Lerp(cam.orthographicSize,zoom,1-Mathf.Exp(-2*Time.deltaTime));
   foreach(var f in all){
    if(f.hp<=0||f.until>Time.time||f.Mod("stun")>0)continue;
