@@ -1,8 +1,8 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>로사 · 팀대전</title>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=5">
 <canvas id="game"></canvas>
-<section id="pick"><header><small>ROSA　 /　 3 VS 3</small><h1>팀 편성</h1><p>함께 싸울 세 명을 선택하세요</p></header>
-<div id="tactics"></div><main id="list"></main><footer><strong id="names"></strong><button id="go" disabled>대전 시작</button></footer></section>
+<section id="pick"><header><small>ROSA　 /　 3 VS 3</small><h1>팀 편성</h1><p>함께 싸울 세 명을 선택하세요. 등록하면 닉네임과 덱이 공개됩니다.</p></header>
+<div id="tactics"></div><div id="shared"><input id="nick" maxlength="16" placeholder="닉네임" aria-label="닉네임"> <button id="save" disabled>덱 등록</button> <select id="enemy" aria-label="상대 덱"><option>무작위 상대</option></select> <button id="refresh">목록 갱신</button><div id="notice" role="status"></div></div><main id="list"></main><footer><strong id="names"></strong><button id="go" disabled>대전 시작</button></footer></section>
 <div id="hud" hidden><div id="blue"></div><b id="timer"></b><div id="red"></div></div>
 <dialog id="result"><h2></h2><button onclick="location.reload()">다시 편성</button></dialog>
-<script src="Build/index.html.loader.js?v=3"></script><script src="app.js?v=3"></script></html>
+<script src="Build/index.html.loader.js?v=5"></script><script src="app.js?v=5"></script></html>

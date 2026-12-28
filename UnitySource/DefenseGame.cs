@@ -52,7 +52,7 @@ public class DefenseGame : MonoBehaviour
                     foreach(var mesh in bounds)b.Encapsulate(mesh.bounds);
                     if(b.size.y>.001f)obj.transform.localScale*=2.4f/b.size.y;
                 }
-                fighters[i]=new Duel.Fighter{t=obj.transform,team=i/3,slot=i<3&&parts.Length>1?parts[1][i]-48:i%4,anim=anim,data=u};
+                fighters[i]=new Duel.Fighter{t=obj.transform,team=i/3,slot=parts.Length>1&&parts[1].Length>i?parts[1][i]-48:i%4,anim=anim,data=u};
             }
         }catch{Destroy(next);throw;}
         if(lineup)Destroy(lineup);
@@ -61,3 +61,4 @@ public class DefenseGame : MonoBehaviour
         (GetComponent<Duel>()??gameObject.AddComponent<Duel>()).Init(fighters);
     }
 }
+
