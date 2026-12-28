@@ -1,4 +1,4 @@
-const points=[],statusNames={atk:'공격↑',def:'방어↑',weak:'공격↓',break:'방어↓',root:'속박',slow:'둔화',stun:'기절',silence:'침묵',taunt:'도발',hide:'은신',immune:'무적',pierce:'관통',shield:'보호막'};
+const points=[],statusNames={healing:'회복',atk:'공격↑',def:'방어↑',weak:'공격↓',break:'방어↓',root:'속박',slow:'둔화',stun:'기절',silence:'침묵',taunt:'도발',hide:'은신',immune:'무적',pierce:'관통',shield:'보호막'};
 function mountHUD(players,home,away){
  ['blue','red'].forEach((id,t)=>{
   let box=$(id),title=document.createElement('strong');title.textContent=t?away:home;box.append(title);

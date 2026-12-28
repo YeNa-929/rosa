@@ -10,17 +10,32 @@ public partial class Duel {
    flags=string.Join(",",f.states.Keys.Where(k=>f.Mod(k)>0));
   }
  }
+ static bool IsHeal(string kind)=>kind=="Heal"||kind=="Cure"||kind=="regeneration"||kind=="heal4";
+ static bool HasHeal(DefenseGame.Skill skill)=>skill.effects!=null&&skill.effects.Any(e=>IsHeal(e.kind));
+ System.Collections.IEnumerator HealTeam(int team, DefenseGame.Effect e){
+  float interval=e.kind=="heal4" ? .5f : 1f;
+  int ticks=Mathf.Max(1,Mathf.RoundToInt(e.seconds/interval));
+  float step=150f*Mathf.Clamp01(e.amount/100f)/ticks;
+  for(int i=0;i<ticks;i++){
+   if(i>0)yield return new WaitForSeconds(interval);
+   foreach(var t in all){
+    if(t.team!=team||t.hp<=0||t.hp>=150f)continue;
+    t.hp=Mathf.Min(150f,t.hp+step);
+    t.states["healing"]=(Time.time+.48f,1f,true);
+   }
+  }
+ }
  void Effects(Fighter f,Fighter v,DefenseGame.Skill s,float radius){
   if(s.effects==null)return;
   foreach(var e in s.effects){
    string k=e.kind;
-   bool good=k.StartsWith("Buff_")||new[]{"Heal","regeneration","Invincible","Melee_Invincible","Shield","Barrier","Cancel_Debuff","Super_Cleanse","Cleanse","DamageReduce","Penetration","Ignore_Invincible","AggroOff","Taunt","ScaleUp","Immune_P"}.Contains(k);
+   if(IsHeal(k)){StartCoroutine(HealTeam(f.team,e));continue;}
+   bool good=k.StartsWith("Buff_")||new[]{"Invincible","Melee_Invincible","Shield","Barrier","Cancel_Debuff","Super_Cleanse","Cleanse","DamageReduce","Penetration","Ignore_Invincible","AggroOff","Taunt","ScaleUp","Immune_P"}.Contains(k);
    var anchor=good?f:v;
-   foreach(var t in all.Where(x=>x.hp>0&&x.team==anchor.team&&(x==anchor||(good?(s.useTeamBuff>0||s.usePartyPlayTeambuff>0||k=="Heal"):Vector3.Distance(x.pos,v.pos)<=radius)))){
+   foreach(var t in all.Where(x=>x.hp>0&&x.team==anchor.team&&(x==anchor||(good?(s.useTeamBuff>0||s.usePartyPlayTeambuff>0):Vector3.Distance(x.pos,v.pos)<=radius)))){
     float amount=Mathf.Clamp(Mathf.Abs(e.amount),.1f,1);
     void Set(string key){t.states[key]=(Time.time+Mathf.Max(.5f,e.seconds),amount,good);}
     switch(k){
-     case "Heal":case "regeneration": t.hp=Mathf.Min(150,t.hp+150*(e.amount>1?e.amount/100:amount));break;
      case "Cancel":case "Cancel2":case "Cancel3":case "Cancel_Debuff":case "Cleanse":case "Super_Cleanse":
       foreach(var key in t.states.Where(pair=>pair.Value.good!=good).Select(pair=>pair.Key).ToArray())t.states.Remove(key);
       if(!good)t.shield=0;break;

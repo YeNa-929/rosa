@@ -6,7 +6,7 @@ public partial class Duel : MonoBehaviour {
  [DllImport("__Internal")] static extern void DefenseEvent(string json);
  public class Fighter {
   public Transform t; public Animation anim; public DefenseGame.Unit data;
-  public int team,slot,index,active;
+  public int team,slot,index,active,nextSkill=1;
   public float approach,attack,defense,life;
   public System.Collections.Generic.Dictionary<string,(float end,float value,bool good)> states=new System.Collections.Generic.Dictionary<string,(float,float,bool)>();
   public float Mod(string k)=>states.TryGetValue(k,out var a)&&a.end>Time.time?a.value:0;
@@ -44,6 +44,17 @@ public partial class Duel : MonoBehaviour {
    MarkUnit(i,p.x,1-p.y,f.hp);
   }
  }
+ int NextSkill(Fighter f){
+  if(f.Mod("silence")>0)return 0;
+  for(int offset=0;offset<4;offset++){
+   int n=(f.nextSkill-1+offset)%4+1;
+   if(f.cd[n]>Time.time)continue;
+   var candidate=f.data.skills.First(x=>x.skillIndex==n);
+   if(HasHeal(candidate)&&!all.Any(x=>x.team==f.team&&x.hp>0&&x.hp<149.99f))continue;
+   return n;
+  }
+  return 0;
+ }
  void Update(){
   if(all==null)return;
   // Separate nearby models even during long attacks. Keep rooted units fixed.
@@ -70,10 +81,10 @@ public partial class Duel : MonoBehaviour {
    if(v==null)break;
    var d=v.pos-f.pos;
    if(d.magnitude>.01f)f.t.rotation=Quaternion.LookRotation(d);
-   int k=f.Mod("silence")>0?0:Enumerable.Range(1,4).FirstOrDefault(i=>f.cd[i]<=Time.time);
+   int k=NextSkill(f);
    var s=f.data.skills.First(x=>x.skillIndex==k);
    float range=s.range_pvp>0?s.range_pvp:s.range;
-   float reach=Mathf.Max(2.4f,range>0?range:4);
+   float reach=HasHeal(s)?float.PositiveInfinity:Mathf.Max(2.4f,range>0?range:4);
    if(d.magnitude>reach){
     f.approach+=Time.deltaTime;
     if(f.approach>=2.5f && v.Mod("taunt")<=0){
@@ -99,6 +110,7 @@ public partial class Duel : MonoBehaviour {
    }
    f.approach=0;
    f.cd[k]=Time.time+Mathf.Max(4,s.coolTime);
+   if(k>0)f.nextSkill=k%4+1;
    f.active=k;StartCoroutine(Cast(f,v,s));
   }
   if(Time.time<send)return;
@@ -113,7 +125,7 @@ public partial class Duel : MonoBehaviour {
  IEnumerator Cast(Fighter f,Fighter v,DefenseGame.Skill first){
   f.until=float.PositiveInfinity;
   foreach(var s in f.data.skills.SkipWhile(x=>x!=first).TakeWhile(x=>x==first||x.skillIndex<0)){
-   if(f.hp<=0||v.hp<=0)break;
+   if(f.hp<=0||(v.hp<=0&&!HasHeal(s)))break;
    var state=f.anim[s.aniName];
    float length=state==null?.8f:Mathf.Clamp(state.length,.35f,3);
    if(state!=null){state.time=0;state.wrapMode=WrapMode.Once;f.anim.CrossFade(s.aniName,.08f);}
