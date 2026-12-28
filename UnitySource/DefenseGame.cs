@@ -42,7 +42,7 @@ public class DefenseGame : MonoBehaviour
                 var u=units.First(p=>p.id==c.id);
                 int side=i<3?1:-1;
                 var obj=Instantiate(Resources.Load<GameObject>("Units/"+c.prefab),
-                    Duel.Inside(new Vector3(-4.45f*side,Duel.FloorY,i%3==1?2.85f:i%3==2?-2.85f:0)),
+                    Duel.Inside(new Vector3(-5.3f*side,Duel.FloorY,i%3==1?3.45f:i%3==2?-3.45f:0)),
                     Quaternion.Euler(0,side*90,0),next.transform);
                 var anim=obj.GetComponentInChildren<Animation>(true);
                 if(!anim)anim=obj.AddComponent<Animation>();

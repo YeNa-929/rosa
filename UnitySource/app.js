@@ -9,7 +9,27 @@ async function load(){
  }
  const order=()=>Array.from(document.querySelectorAll('#tactics select'),s=>s.selectedIndex).join('');
  const api=(await (await fetch('decks.json',{cache:'no-store'})).json());
- let decks=[];
+ let decks=[],opponent=null,finished=false;
+ bindScreen();
+ const storeKey='rosaRegistered16';
+ const valid=d=>d&&Array.isArray(d.ids)&&d.ids.length===3&&new Set(d.ids).size===3&&d.ids.every(id=>roster.some(c=>c.id===id))&&/^[0-3]{3}$/.test(d.order);
+ const read=(key,alt)=>{try{return JSON.parse(localStorage.getItem(key))??alt}catch{return alt}};
+ let saved=read(storeKey,null);
+ const restore=d=>{
+  if(!valid(d))return;
+  team=d.ids.map(id=>roster.find(c=>c.id===id));
+  $('nick').value=d.name;
+  document.querySelectorAll('#tactics select').forEach((el,i)=>el.selectedIndex=Number(d.order[i]));
+ };
+ const scoreKey=d=>JSON.stringify([d.revision,d.name,d.ids,d.order]);
+ const scores=()=>read('rosaScores16',{});
+ function score(d){return scores()[scoreKey(d)]||[0,0]}
+ function record(d,result){
+  if(!d||!d.revision||![1,2].includes(result))return;
+  const rows=scores(),key=scoreKey(d),pair=rows[key]||[0,0];
+  pair[result-1]++;rows[key]=pair;
+  localStorage.setItem('rosaScores16',JSON.stringify(rows));
+ }
  if(!api.write)$('save').textContent='대전 링크 복사';
  const hash=new URLSearchParams(location.hash.slice(1));
  const linkDeck={name:hash.get('name')?.slice(0,16),ids:(hash.get('ids')||'').split(',').map(Number),order:hash.get('order')};
@@ -26,6 +46,10 @@ async function load(){
     const img=new Image();img.src='portraits/'+id+'.png';img.alt=img.title=roster.find(c=>c.id===id).name; row.append(img);
    }
    btn.textContent='대전하기';btn.onclick=()=>fight(d);
+   if(d.revision){
+    const tally=document.createElement('span'),[win,loss]=score(d);
+    tally.className='score';tally.textContent=win+'승 '+loss+'패';row.append(tally);
+   }
    row.append(btn);$('enemy').append(row);
   }
   $('count').textContent='등록 덱 '+decks.length+'개';
@@ -34,6 +58,9 @@ async function load(){
  $('refresh').onclick=()=>refresh().catch(()=>$('notice').textContent='목록을 불러오지 못했습니다.');
  $('refresh').onclick();
  $('nick').value=localStorage.rosaName||'';
+ restore(saved);
+ let edited=false;
+ for(const event of ['input','click'])$('roster').addEventListener(event,()=>edited=true,true);
  $('save').onclick=async()=>{
   const name=$('nick').value.trim();
   if(!name){$('notice').textContent='닉네임을 입력하세요';$('nick').focus();return;}
@@ -41,12 +68,15 @@ async function load(){
    const url=location.origin+location.pathname+'#'+params;
    try{await navigator.clipboard.writeText(url);$('notice').textContent='대전 링크 복사 완료';}catch{prompt('대전 링크',url)}return;}
   try{
-   localStorage.rosaName=name;
+   const snapshot={name,ids:team.map(c=>c.id),order:order()};
+   $('save').disabled=true;
    const key=localStorage.rosaKey ||= crypto.randomUUID();
-   const res=await fetch(api.write,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,key,ids:team.map(c=>c.id),order:order()})});
+   const res=await fetch(api.write,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...snapshot,key})});
    if(res.status===429){$('notice').textContent='5초 후 다시 등록하세요';return;} if(!res.ok)throw Error();
-   await refresh();$('notice').textContent='덱을 등록했습니다. 같은 브라우저에서 다시 등록하면 기존 덱이 교체됩니다.';
-  }catch{$('notice').textContent='등록 실패 · 잠시 후 다시 시도하세요';}
+   saved={...snapshot,revision:(await res.json()).revision};
+   localStorage.rosaName=name;localStorage.setItem(storeKey,JSON.stringify(saved));localStorage.removeItem('rosaScores16');
+   await refresh().catch(()=>{});$('notice').textContent='덱을 등록했습니다. 같은 브라우저에서 다시 등록하면 기존 덱이 교체됩니다.';
+  }catch{$('notice').textContent='등록 실패 · 잠시 후 다시 시도하세요';}finally{update()}
  };
  const update=()=>{
   document.querySelectorAll('#tactics label').forEach((l,i)=>l.firstChild.textContent=(team[i]?.name||((i+1)+'번'))+' ');
@@ -63,14 +93,24 @@ async function load(){
    else if(team.length<3)team.push(c);
    b.classList.toggle('on',team.includes(c));update();
   };
-  $('list').append(b);
+  b.classList.toggle('on',team.includes(c));$('list').append(b);
+ }
+ if(!valid(saved)&&localStorage.rosaKey&&api.write){
+  fetch(api.write.replace(/\/$/,'')+'/mine',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:localStorage.rosaKey})})
+   .then(r=>r.json()).then(d=>{
+    if(!valid(d)||saved||started)return;
+    saved=d;localStorage.setItem(storeKey,JSON.stringify(d));
+    if(edited)return;
+    restore(d);update();
+    document.querySelectorAll('#list button').forEach((b,i)=>b.classList.toggle('on',team.includes(roster[i])));
+   }).catch(()=>{});
  }
  $('go').onclick=()=>fight(null);
  let started=false;
  function fight(enemy){
   if(started)return;
   if(!engine||team.length!==3){$('count').textContent=team.length!==3?'팀 편성에서 세 명을 먼저 선택하세요.':'게임 로딩 중입니다.';return;}
-  started=true;
+  started=true;opponent=enemy;
   
   const pool=roster.filter(c=>!team.includes(c));
 
@@ -85,12 +125,13 @@ async function load(){
  window.addEventListener('defense-event',({detail:d})=>{
   $('pick').hidden=true;$('hud').hidden=false;
   paintHUD(d);
-  if(d.result){
+  if(d.result&&!finished){
+   finished=true;try{record(opponent,d.result)}catch{}
    $('result').querySelector('h2').textContent=['','승리','패배','무승부'][d.result];
    $('result').showModal();
   }
  });
- engine=await createUnityInstance($('game'),{dataUrl:'Build/index.html.data?v=15',frameworkUrl:'Build/index.html.framework.js?v=7',codeUrl:'Build/index.html.wasm?v=15',companyName:'YeNa-929',productName:'TeamDuel46',productVersion:'3'},p=>$('go').textContent='준비 '+Math.round(100*p)+'%');
+ engine=await createUnityInstance($('game'),{dataUrl:'Build/index.html.data?v=16',frameworkUrl:'Build/index.html.framework.js?v=7',codeUrl:'Build/index.html.wasm?v=16',companyName:'YeNa-929',productName:'TeamDuel46',productVersion:'3'},p=>$('go').textContent='준비 '+Math.round(100*p)+'%');
  $('go').textContent='무작위 대전';update();
 }
 load().catch(e=>{$('names').textContent='불러오기 실패 · '+e.message});

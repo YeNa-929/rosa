@@ -4,7 +4,7 @@ function mountHUD(players,home,away){
   let box=$(id),title=document.createElement('strong');title.textContent=t?away:home;box.append(title);
   players.slice(t*3,t*3+3).forEach((c,j)=>{
    let card=document.createElement('div');card.className='fighter';card.title=c.name;card.id='unit'+(3*t+j);
-   card.innerHTML='<div class="face"><img src="portraits/'+c.id+'.png"><div class="life"><i></i><b></b></div></div><div class="skills"></div><div class="pass"></div><em></em>';
+   card.innerHTML='<div class="face"><img src="faces/'+c.id+'.png"><div class="life"><i></i><b></b></div></div><div class="skills"></div><div class="pass"></div><em></em>';
    for(let k=1;k<=5;k++){
     let a=document.createElement('div');a.title=k===5?'패시브':k+'번 스킬';
     a.dataset.char=c.id;a.style.backgroundImage='url(icons/'+c.id+'-'+k+'.png)';
@@ -79,5 +79,27 @@ function initMenus(api){
    await request('',{...Object.fromEntries(new FormData(f)),photo});
    f.reset();$('msg').textContent='등록했습니다.';await posts();
   }catch(err){$('msg').textContent=err.message||'사진을 변환하지 못했습니다.'}finally{btn.disabled=false}
+ };
+}
+
+function bindScreen(){
+ const btn=$('full'),hint=$('screenHint'),root=document.documentElement;
+ const active=()=>document.fullscreenElement||document.webkitFullscreenElement;
+ let timer;
+ function message(text){hint.textContent=text;clearTimeout(timer);timer=setTimeout(()=>hint.textContent='',3500)}
+ function sync(){
+  btn.textContent=active()?'⛶ 나가기':'⛶ 전체화면';
+  if(!active())try{screen.orientation?.unlock?.()}catch{}
+  window.dispatchEvent(new Event('resize'));
+ }
+ for(const event of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(event,sync);
+ btn.onclick=async()=>{
+  try{
+   if(active()){await (document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
+   await (root.requestFullscreen||root.webkitRequestFullscreen).call(root);
+   try{await screen.orientation.lock('landscape')}catch{
+    if(innerHeight>innerWidth)message('기기를 가로로 돌려 주세요');
+   }
+  }catch{message('이 브라우저에서는 전체화면을 지원하지 않습니다.')}
  };
 }

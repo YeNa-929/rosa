@@ -13,7 +13,12 @@ public static class BuildWeb
         const string buildPath = "C:/mon/tower_defense_web/WebBuild";
 
         Directory.CreateDirectory("Assets/Scenes");
-        Scene scene = EditorSceneManager.OpenScene("Assets/Arena/BG/unity/PvP/Team_PVP_A02.unity");
+        Scene scene = EditorSceneManager.OpenScene("Assets/Arena/BG/unity/PvP/Pvp_Guild_A01.unity");
+        foreach(var map in scene.GetRootGameObjects()){
+            const float mapScale=.71f;
+            map.transform.position=(map.transform.position-new Vector3(0,.13399887f,-12.135408f))*mapScale;
+            map.transform.localScale*=mapScale;
+        }
         GameObject root = new GameObject("DefenseGame");
         root.AddComponent<DefenseGame>();
         foreach(var go in scene.GetRootGameObjects()){

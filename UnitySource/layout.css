@@ -12,3 +12,11 @@
 @media(orientation:portrait){#hud .life{height:11px}#hud .life b{font-size:10px;line-height:11px}}
 
 .tag.ally,.tag.foe{width:clamp(38px,9vw,60px);min-width:0;padding:1px;border-radius:3px}.tag i{margin:0;border-radius:1px}
+
+#hud .face img{transform:none;object-fit:contain}
+#full{pointer-events:auto;position:absolute;right:max(8px,env(safe-area-inset-right));top:3px;padding:5px 9px;font:600 12px system-ui;border:1px solid #b2935b;background:#100e19dd;color:#ffe7b7;border-radius:7px;z-index:3}
+#screenHint{position:absolute;left:50%;top:30%;transform:translateX(-50%);background:#080d1ce8;padding:8px 14px;border-radius:8px;text-align:center;z-index:4}
+#screenHint:empty{display:none}
+.score{color:#ffe0a1;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+@media(orientation:landscape){#full{top:auto;bottom:max(6px,env(safe-area-inset-bottom));left:50%;right:auto;transform:translateX(-50%);padding:8px 13px}}
+@media(max-width:480px){#enemy article img{width:9vw}#enemy article strong{font-size:12px}#enemy .score{font-size:11px}#enemy article button{white-space:nowrap;font-size:12px}}

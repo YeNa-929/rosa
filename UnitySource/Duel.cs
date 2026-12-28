@@ -16,14 +16,13 @@ public partial class Duel : MonoBehaviour {
   public Vector3 pos=>t.position;
   public void Play(string n){if(anim[n]!=null&&!anim.IsPlaying(n))anim.CrossFade(n,.1f);}
  }
- public const float FloorY=-3.7845564f;
- const float Radius=5.35f;
+ public const float FloorY=0f;
  public static Vector3 Inside(Vector3 p){
-  float r2=p.x*p.x+p.z*p.z;
-  if(r2>Radius*Radius){
-   float scale=Radius/Mathf.Sqrt(r2);
-   p.x*=scale;p.z*=scale;
-  }
+  p.x=Mathf.Clamp(p.x,-6.65f,6.65f);
+  p.z=Mathf.Clamp(p.z,-5.4f,5.4f);
+  float bevel=Mathf.Max(0,Mathf.Abs(p.x)+Mathf.Abs(p.z)-11.1f)*.5f;
+  p.x-=Mathf.Sign(p.x)*bevel;
+  p.z-=Mathf.Sign(p.z)*bevel;
   p.y=FloorY;
   return p;
  }
@@ -79,7 +78,7 @@ public partial class Duel : MonoBehaviour {
    var delta=unita.pos-unitb.pos;delta.y=0;
    var screenDelta=delta;screenDelta.z*=.77f;
    float gap=screenDelta.magnitude;
-   float spacing=unita.team==unitb.team?2.65f:1.8f;
+   float spacing=unita.team==unitb.team?2.85f:1.8f;
    if(gap>=spacing)continue;
    var push=(gap>.001f?delta/gap:Vector3.forward)*Mathf.Min(8f*Time.deltaTime,(spacing-gap)*.5f);
    if(unita.Mod("root")<=0&&unita.Mod("stun")<=0)unita.t.position+=push;
@@ -90,7 +89,7 @@ public partial class Duel : MonoBehaviour {
   }
   float span=0;
   foreach(var unit in all)if(unit.hp>0)span=Mathf.Max(span,Mathf.Abs(unit.pos.x));
-  float zoom=Mathf.Max(5.35f,(Mathf.Max(3.65f,span)+1.15f)/cam.aspect);
+  float zoom=Mathf.Max(6.1f,(Mathf.Max(4.1f,span)+1.15f)/cam.aspect);
   cam.orthographicSize=zoom>=cam.orthographicSize||Time.time<end-90f?zoom:Mathf.Lerp(cam.orthographicSize,zoom,1-Mathf.Exp(-2*Time.deltaTime));
   foreach(var f in all){
    if(f.hp<=0||f.until>Time.time||f.Mod("stun")>0)continue;
@@ -109,7 +108,7 @@ public partial class Duel : MonoBehaviour {
    if(ranged&&!f.data.skills.SkipWhile(x=>x!=s).TakeWhile(x=>x==s||x.skillIndex<0).Any(x=>x.moveSpeed!=0||x.moveToTarget>0)&&f.retreat<.52f&&f.Mod("root")<=0&&d.magnitude<Mathf.Min(6f,reach*.77f)){
     float side=f.team==0?-1:1;
     var away=d.sqrMagnitude>.01f?-d.normalized:Vector3.right*side;
-    var back=away+Vector3.forward*(lane*3.7f-f.pos.z)*.18f;
+    var back=away+Vector3.forward*(lane*4.25f-f.pos.z)*.18f;
     var next=f.pos+back.normalized*(4.6f*Time.deltaTime/(1+f.Mod("slow")));
     next=Inside(next);
     f.retreat+=Time.deltaTime;
@@ -138,7 +137,7 @@ public partial class Duel : MonoBehaviour {
     float z=Mathf.Clamp(v.pos.z+lane*2f,-5.35f,5.35f)-v.pos.z;
     Vector3 offset=new Vector3((f.team==0?-1:1)*(lane==0?1.95f:.78f),0,z);
     if(ranged){
-     float dz=Mathf.Clamp(lane*3.8f-v.pos.z,-reach*.72f,reach*.72f);
+     float dz=Mathf.Clamp(lane*4.35f-v.pos.z,-reach*.72f,reach*.72f);
      float dx=Mathf.Sqrt(reach*reach*.88f-dz*dz);
      offset=new Vector3((d.x>=0?-1:1)*dx,0,dz);
     }
