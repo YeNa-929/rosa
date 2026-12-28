@@ -7,7 +7,7 @@ public partial class Duel : MonoBehaviour {
  public class Fighter {
   public Transform t; public Animation anim; public DefenseGame.Unit data;
   public int team,slot,index,active;
-  public float attack,defense,life;
+  public float approach,attack,defense,life;
   public System.Collections.Generic.Dictionary<string,(float end,float value,bool good)> states=new System.Collections.Generic.Dictionary<string,(float,float,bool)>();
   public float Mod(string k)=>states.TryGetValue(k,out var a)&&a.end>Time.time?a.value:0;
   public float Atk=>attack*(1+Mod("atk"))/(1+Mod("weak"));
@@ -20,10 +20,10 @@ public partial class Duel : MonoBehaviour {
  Camera cam;
  public void Init(Fighter[] fighters){
   StopAllCoroutines();all=fighters;end=Time.time+91.5f;for(int i=0;i<6;i++){
-   var f=all[i];f.index=i;f.until=Time.time+1.5f;
+   var f=all[i];f.index=i;f.until=Time.time+1.5f+(i%3)*.28f;
    f.attack=.76f*Mathf.Lerp(13,f.data.atkScale,.65f);
    f.defense=1.18f*Mathf.Lerp(18,f.data.defScale,.6f);
-   f.life=1.65f*Mathf.Lerp(20,f.data.hpScale,.6f);
+   f.life=2.65f*Mathf.Lerp(20,f.data.hpScale,.6f);
   }
   if(!cam){
    foreach(var c in Camera.allCameras)c.enabled=false;
@@ -46,6 +46,21 @@ public partial class Duel : MonoBehaviour {
  }
  void Update(){
   if(all==null)return;
+  // Separate nearby models even during long attacks. Keep rooted units fixed.
+  for(int i=0;i<6;i++)for(int j=i+1;j<6;j++){
+   var unita=all[i];var unitb=all[j];
+   if(unita.hp<=0||unitb.hp<=0)continue;
+   var delta=unita.pos-unitb.pos;delta.y=0;
+   float gap=delta.magnitude;
+   float spacing=unita.team==unitb.team?2.45f:1.85f;
+   if(gap>=spacing)continue;
+   var push=(gap>.001f?delta/gap:Vector3.forward)*Mathf.Min(8f*Time.deltaTime,(spacing-gap)*.5f);
+   if(unita.Mod("root")<=0&&unita.Mod("stun")<=0)unita.t.position+=push;
+   if(unitb.Mod("root")<=0&&unitb.Mod("stun")<=0)unitb.t.position-=push;
+  }
+  foreach(var unit in all){
+   var pos=unit.pos;pos.x=Mathf.Clamp(pos.x,-6.6f,6.6f);pos.z=Mathf.Clamp(pos.z,-5.4f,5.4f);unit.t.position=pos;
+  }
   cam.orthographicSize=Mathf.Max(6.3f,Mathf.Max(6,all.Max(x=>Mathf.Abs(x.pos.x))+2)/cam.aspect);
   foreach(var f in all){
    if(f.hp<=0||f.until>Time.time||f.Mod("stun")>0)continue;
@@ -58,12 +73,31 @@ public partial class Duel : MonoBehaviour {
    int k=f.Mod("silence")>0?0:Enumerable.Range(1,4).FirstOrDefault(i=>f.cd[i]<=Time.time);
    var s=f.data.skills.First(x=>x.skillIndex==k);
    float range=s.range_pvp>0?s.range_pvp:s.range;
-   if(d.magnitude>Mathf.Max(1.65f,range>0?range:4)){
+   float reach=Mathf.Max(2.4f,range>0?range:4);
+   if(d.magnitude>reach){
+    f.approach+=Time.deltaTime;
+    if(f.approach>=2.5f && v.Mod("taunt")<=0){
+     Fighter front=null;float best=reach;
+     foreach(var other in all){
+      if(other.team==f.team||other.hp<=0||other.Mod("hide")>0)continue;
+      float distance=Vector3.Distance(f.pos,other.pos);
+      if(distance<=best){best=distance;front=other;}
+     }
+     if(front!=null){
+      v=front;d=v.pos-f.pos;
+      if(d.magnitude>.01f)f.t.rotation=Quaternion.LookRotation(d);
+     }
+    }
+   }
+   if(d.magnitude>reach){
     if(f.Mod("root")>0)continue;
-    Vector3 offset=Vector3.forward*((f.index%3-1)*.85f);
+    float lane=f.index%3==0?0:f.index%3==1?1:-1;
+    float z=Mathf.Clamp(v.pos.z+lane*2f,-5.35f,5.35f)-v.pos.z;
+    Vector3 offset=new Vector3((f.team==0?-1:1)*(lane==0?1.95f:.78f),0,z);
     f.t.position=Vector3.MoveTowards(f.pos,v.pos+offset,4*Time.deltaTime/(1+f.Mod("slow")));
     f.Play(f.anim["run"]!=null?"run":"walk");continue;
    }
+   f.approach=0;
    f.cd[k]=Time.time+Mathf.Max(4,s.coolTime);
    f.active=k;StartCoroutine(Cast(f,v,s));
   }
@@ -117,10 +151,20 @@ public partial class Duel : MonoBehaviour {
    if(!prefab)continue;
    var origin=impact?target.pos+Vector3.up:source.pos+(fx.role==1?Vector3.up:Vector3.zero);
    var go=Instantiate(prefab,origin,source.t.rotation);
+   float lifetime=fx.role==1?travel:impact ? .58f:Mathf.Clamp(travel+.36f,.64f,1.18f);
+   var block=new MaterialPropertyBlock();
+   foreach(var renderer in go.GetComponentsInChildren<Renderer>(true)){
+    renderer.GetPropertyBlock(block);
+    block.SetFloat("_FxBirth",Time.timeSinceLevelLoad);
+    block.SetFloat("_FxLife",lifetime);
+    renderer.SetPropertyBlock(block);
+   }
    go.SetActive(true);
+   foreach(var clip in go.GetComponentsInChildren<Animation>())
+    if(clip.clip!=null&&!clip.isPlaying)clip.Play();
    foreach(var particle in go.GetComponentsInChildren<ParticleSystem>())particle.Play(false);
    if(fx.role==1)StartCoroutine(Fly(go.transform,origin,target,travel));
-   Destroy(go,fx.role==1?travel:2.8f);
+   Destroy(go,lifetime);
   }
  }
  IEnumerator Fly(Transform obj,Vector3 start,Fighter target,float duration){
