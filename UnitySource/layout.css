@@ -20,3 +20,7 @@
 .score{color:#ffe0a1;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
 @media(orientation:landscape){#full{top:auto;bottom:max(6px,env(safe-area-inset-bottom));left:50%;right:auto;transform:translateX(-50%);padding:8px 13px}}
 @media(max-width:480px){#enemy article img{width:9vw}#enemy article strong{font-size:12px}#enemy .score{font-size:11px}#enemy article button{white-space:nowrap;font-size:12px}}
+
+#audioToggle{position:absolute;z-index:3;pointer-events:auto;left:50%;bottom:max(6px,env(safe-area-inset-bottom));transform:translateX(calc(-100% - 60px));padding:8px 12px;font:600 12px system-ui;border:1px solid #b2935b;background:#100e19dd;color:#ffe7b7;border-radius:7px;white-space:nowrap}
+@media(orientation:portrait){#audioToggle{left:8px;bottom:3px;transform:none;padding:5px 9px}}
+.defenseInfo,#scoreNote{font-size:13px;color:#e8d4ae}

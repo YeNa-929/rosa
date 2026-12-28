@@ -21,15 +21,24 @@ async function load(){
   $('nick').value=d.name;
   document.querySelectorAll('#tactics select').forEach((el,i)=>el.selectedIndex=Number(d.order[i]));
  };
- const scoreKey=d=>JSON.stringify([d.revision,d.name,d.ids,d.order]);
- const scores=()=>read('rosaScores16',{});
- function score(d){return scores()[scoreKey(d)]||[0,0]}
- function record(d,result){
-  if(!d||!d.revision||![1,2].includes(result))return;
-  const rows=scores(),key=scoreKey(d),pair=rows[key]||[0,0];
-  pair[result-1]++;rows[key]=pair;
-  localStorage.setItem('rosaScores16',JSON.stringify(rows));
+ const score=d=>[d.wins||0,d.losses||0];
+ async function submitResult(entry){
+  const response=await fetch(api.write.replace(/\/$/,'')+'/result',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(entry),keepalive:true});
+  if(!response.ok&&response.status!==409)throw Error('score');
+  localStorage.removeItem('rosaPending:'+entry.match);
+  return response.ok;
  }
+ async function record(d,result){
+  if(!d?.revision||![1,2].includes(result))return;
+  const entry={revision:d.revision,match:crypto.randomUUID(),result};
+  const note=$('scoreNote');
+  try{
+   localStorage.setItem('rosaPending:'+entry.match,JSON.stringify(entry));
+   note.textContent='등록 덱 전적 저장 중…';
+   note.textContent=await submitResult(entry)?d.name+' 덱 · '+(result===1?'1패':'1승')+' 추가':'재등록된 덱이라 전적에서 제외했습니다.';
+  }catch{note.textContent='전적 저장 대기 중 · 재접속 시 재시도합니다.'}
+ }
+ const pending=Object.keys(localStorage).filter(k=>k.startsWith('rosaPending:')).map(k=>read(k,null)).filter(Boolean);
  if(!api.write)$('save').textContent='대전 링크 복사';
  const hash=new URLSearchParams(location.hash.slice(1));
  const linkDeck={name:hash.get('name')?.slice(0,16),ids:(hash.get('ids')||'').split(',').map(Number),order:hash.get('order')};
@@ -48,7 +57,7 @@ async function load(){
    btn.textContent='대전하기';btn.onclick=()=>fight(d);
    if(d.revision){
     const tally=document.createElement('span'),[win,loss]=score(d);
-    tally.className='score';tally.textContent=win+'승 '+loss+'패';row.append(tally);
+    tally.className='score';tally.title='등록 덱 기준 방어 전적';tally.textContent=win+'승 '+loss+'패';row.append(tally);
    }
    row.append(btn);$('enemy').append(row);
   }
@@ -56,7 +65,7 @@ async function load(){
  }
  initMenus(api);
  $('refresh').onclick=()=>refresh().catch(()=>$('notice').textContent='목록을 불러오지 못했습니다.');
- $('refresh').onclick();
+ if(pending.length)Promise.allSettled(pending.map(submitResult)).then(()=>$('refresh').onclick());else $('refresh').onclick();
  $('nick').value=localStorage.rosaName||'';
  restore(saved);
  let edited=false;
@@ -74,7 +83,7 @@ async function load(){
    const res=await fetch(api.write,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...snapshot,key})});
    if(res.status===429){$('notice').textContent='5초 후 다시 등록하세요';return;} if(!res.ok)throw Error();
    saved={...snapshot,revision:(await res.json()).revision};
-   localStorage.rosaName=name;localStorage.setItem(storeKey,JSON.stringify(saved));localStorage.removeItem('rosaScores16');
+   localStorage.rosaName=name;localStorage.setItem(storeKey,JSON.stringify(saved));
    await refresh().catch(()=>{});$('notice').textContent='덱을 등록했습니다. 같은 브라우저에서 다시 등록하면 기존 덱이 교체됩니다.';
   }catch{$('notice').textContent='등록 실패 · 잠시 후 다시 시도하세요';}finally{update()}
  };
@@ -119,6 +128,7 @@ async function load(){
   players=team.slice();
   if(enemy)players.push(...enemy.ids.map(id=>roster.find(c=>c.id===id)));
   while(players.length<6)players.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+  window.startDuelSound?.(players,arena);
   mountHUD(players,$('nick').value.trim()||'아군',enemy?.name||'상대팀');
   engine.SendMessage('DefenseGame','SetTeams',players.map(c=>c.id).join(',')+'|'+order()+(enemy?enemy.order:'301')+'|'+arena);
   $('go').disabled=true;
@@ -131,12 +141,12 @@ async function load(){
   $('pick').hidden=true;$('hud').hidden=false;
   paintHUD(d);
   if(d.result&&!finished){
-   finished=true;try{record(opponent,d.result)}catch{}
+   finished=true;window.endDuelSound?.();record(opponent,d.result);
    $('result').querySelector('h2').textContent=['','승리','패배','무승부'][d.result];
    $('result').showModal();
   }
  });
- engine=await createUnityInstance($('game'),{dataUrl:'Build/index.html.data?v=18',frameworkUrl:'Build/index.html.framework.js?v=7',codeUrl:'Build/index.html.wasm?v=18',companyName:'YeNa-929',productName:'TeamDuel46',productVersion:'3'},p=>$('go').textContent='준비 '+Math.round(100*p)+'%');
+ engine=await createUnityInstance($('game'),{dataUrl:'Build/index.html.data?v=19',frameworkUrl:'Build/index.html.framework.js?v=19',codeUrl:'Build/index.html.wasm?v=19',companyName:'YeNa-929',productName:'TeamDuel46',productVersion:'3'},p=>$('go').textContent='준비 '+Math.round(100*p)+'%');
  $('go').textContent='무작위 대전';update();
 }
 load().catch(e=>{$('names').textContent='불러오기 실패 · '+e.message});

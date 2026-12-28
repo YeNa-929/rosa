@@ -3,6 +3,7 @@ using System.Collections;
 using System.Linq;
 using System.Runtime.InteropServices;
 public partial class Duel : MonoBehaviour {
+ [DllImport("__Internal")] static extern void DuelAudio(int index,string motion,int phase,int skill,float duration);
  [DllImport("__Internal")] static extern void DefenseEvent(string json);
  public class Fighter {
   public Transform t; public Animation anim; public DefenseGame.Unit data;
@@ -221,11 +222,13 @@ public partial class Duel : MonoBehaviour {
     float stop=s.moveEndFrame>s.moveStartFrame?Mathf.Min(length,s.moveEndFrame/fps):length;
     StartCoroutine(SkillMotion(f,v,s,fps,stop));
    }
+   DuelAudio(f.index,s.aniName,0,(int)s.skillIndex,length);
    PlayOriginal(f,v,s,false,length*.42f);
    yield return new WaitForSeconds(length*.42f);
    if(f.hp<=0)yield break; if(f.Mod("stun")>0)break;
    float r=s.multiTargetRange_pvp>0?s.multiTargetRange_pvp:s.multiTargetRange;
    float power=Mathf.Clamp(s.damageMul*2,3,24)*f.Atk/13;
+   DuelAudio(f.index,s.aniName,1,(int)s.skillIndex,length);
    PlayOriginal(f,v,s,true,0); Effects(f,v,s,r);
    if(s.damageMul<=0){yield return new WaitForSeconds(length*.58f);continue;}
    else if(r>1)StartCoroutine(Field(f,v.pos,Mathf.Min(r,5),power));
@@ -238,7 +241,7 @@ public partial class Duel : MonoBehaviour {
   if(v.Mod("shield")==0)v.shield=0; if(v.hp<=0||v.Mod("immune")>0&&f.Mod("pierce")==0)return;
   p*=360/(v.life*v.Def); 
   v.hp=Mathf.Max(0,v.hp-Mathf.Max(0,p-v.shield));v.shield=Mathf.Max(0,v.shield-p);
-  if(v.hp==0){v.anim.Stop();v.Play("die");}
+  if(v.hp==0){DuelAudio(v.index,"die",2,0,0);v.anim.Stop();v.Play("die");}
  }
  IEnumerator Field(Fighter f,Vector3 center,float radius,float power){
   int team=f.team;

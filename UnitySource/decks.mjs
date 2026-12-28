@@ -9,17 +9,36 @@ export class Decks extends DurableObject{
   if(new URL(req.url).pathname==='/posts')return board(req,db);
   db.exec("CREATE TABLE IF NOT EXISTS decks(owner TEXT PRIMARY KEY, payload TEXT, updated INTEGER)");
   if(req.method==="GET")return Response.json(db.exec("SELECT payload,updated FROM decks ORDER BY updated DESC LIMIT 200").toArray().map(r=>({...JSON.parse(r.payload),revision:r.updated})),{headers});
-  const {name,ids,order,key}=await req.json();
+  const body=await req.json();
+  if(new URL(req.url).pathname==='/result'){
+   const {revision,match,result}=body;
+   const reply=(data,status=200)=>Response.json(data,{headers,status});
+   if(!Number.isSafeInteger(revision)||![1,2].includes(result)||typeof match!=='string'||!/^[a-f0-9-]{36}$/.test(match))return reply(null,400);
+   db.exec("CREATE TABLE IF NOT EXISTS results(matchId TEXT PRIMARY KEY, revision INTEGER)");
+   const row=db.exec("SELECT owner,payload FROM decks WHERE updated=?",revision).toArray()[0];
+   if(!row)return reply(null,409);
+   const deck=JSON.parse(row.payload);
+   const field=result===1?'losses':'wins';
+   if(!db.exec("SELECT 1 FROM results WHERE matchId=?",match).toArray().length){
+    deck[field]=(deck[field]||0)+1;
+    db.exec("INSERT INTO results VALUES(?,?)",match,revision);
+    db.exec("UPDATE decks SET payload=? WHERE owner=?",JSON.stringify(deck),row.owner);
+   }
+   return reply({wins:deck.wins||0,losses:deck.losses||0});
+  }
+  const {name,ids,order,key}=body;
   if(new URL(req.url).pathname==='/mine'){
    if(typeof key!=="string"||!/^[a-f0-9-]{36}$/.test(key))return Response.json(null,{headers});
    const row=db.exec("SELECT payload,updated FROM decks WHERE owner=?",key).toArray()[0];
    return Response.json(row?{...JSON.parse(row.payload),revision:row.updated}:null,{headers});
   }
   if(typeof name!=="string"||!name.trim()||name.length>16||!Array.isArray(ids)||ids.length!==3||new Set(ids).size!==3||!ids.every(id=>valid.has(id))||typeof order!=="string"||!/^[0-3]{3}$/.test(order)||typeof key!=="string"||!/^[a-f0-9-]{36}$/.test(key))return new Response(null,{status:400,headers});
-  const now=Date.now();
+  const now=Math.max(Date.now(),(db.exec("SELECT MAX(updated) AS last FROM decks").toArray()[0].last||0)+1);
   if(db.exec("SELECT 1 FROM decks WHERE owner=? AND updated>?",key,now-5000).toArray().length)return new Response(null,{status:429,headers});
   db.exec("INSERT OR REPLACE INTO decks VALUES(?,?,?)",key,JSON.stringify({name:name.trim(),ids,order}),now);
   db.exec("DELETE FROM decks WHERE owner IN (SELECT owner FROM decks ORDER BY updated DESC LIMIT -1 OFFSET 200)");
+  db.exec("CREATE TABLE IF NOT EXISTS results(matchId TEXT PRIMARY KEY, revision INTEGER)");
+  db.exec("DELETE FROM results WHERE revision NOT IN (SELECT updated FROM decks)");
   return Response.json({ok:true,revision:now},{headers});
  }
 }
