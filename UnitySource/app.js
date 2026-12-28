@@ -52,7 +52,7 @@ async function load(){
    const row=document.createElement('article'), name=document.createElement('strong'),btn=document.createElement('button');
    name.textContent=d.name;row.append(name);
    for(const id of d.ids){
-    const img=new Image();img.src='portraits/'+id+'.png';img.alt=img.title=roster.find(c=>c.id===id).name; row.append(img);
+    const img=new Image();img.src='faces/'+id+'.png';img.alt=img.title=roster.find(c=>c.id===id).name; row.append(img);
    }
    btn.textContent='대전하기';btn.onclick=()=>fight(d);
    if(d.revision){
