@@ -7,7 +7,7 @@ public partial class Duel : MonoBehaviour {
  public class Fighter {
   public Transform t; public Animation anim; public DefenseGame.Unit data;
   public int team,slot,index,active,nextSkill=1;
-  public float approach,attack,defense,life;
+  public float retreat,approach,attack,defense,life;
   public System.Collections.Generic.Dictionary<string,(float end,float value,bool good)> states=new System.Collections.Generic.Dictionary<string,(float,float,bool)>();
   public float Mod(string k)=>states.TryGetValue(k,out var a)&&a.end>Time.time?a.value:0;
   public float Atk=>attack*(1+Mod("atk"))/(1+Mod("weak"));
@@ -44,6 +44,10 @@ public partial class Duel : MonoBehaviour {
    MarkUnit(i,p.x,1-p.y,f.hp);
   }
  }
+ static float Reach(DefenseGame.Skill s){
+  if(HasHeal(s)||(s.range<=0&&s.damageMul<=0))return float.PositiveInfinity;
+  return Mathf.Max(2.4f,s.range>0?s.range:s.range_pvp);
+ }
  int NextSkill(Fighter f){
   if(f.Mod("silence")>0)return 0;
   for(int offset=0;offset<4;offset++){
@@ -62,8 +66,9 @@ public partial class Duel : MonoBehaviour {
    var unita=all[i];var unitb=all[j];
    if(unita.hp<=0||unitb.hp<=0)continue;
    var delta=unita.pos-unitb.pos;delta.y=0;
-   float gap=delta.magnitude;
-   float spacing=unita.team==unitb.team?2.45f:1.85f;
+   var screenDelta=delta;screenDelta.z*=.77f;
+   float gap=screenDelta.magnitude;
+   float spacing=unita.team==unitb.team?2.65f:1.8f;
    if(gap>=spacing)continue;
    var push=(gap>.001f?delta/gap:Vector3.forward)*Mathf.Min(8f*Time.deltaTime,(spacing-gap)*.5f);
    if(unita.Mod("root")<=0&&unita.Mod("stun")<=0)unita.t.position+=push;
@@ -83,8 +88,22 @@ public partial class Duel : MonoBehaviour {
    if(d.magnitude>.01f)f.t.rotation=Quaternion.LookRotation(d);
    int k=NextSkill(f);
    var s=f.data.skills.First(x=>x.skillIndex==k);
-   float range=s.range_pvp>0?s.range_pvp:s.range;
-   float reach=HasHeal(s)?float.PositiveInfinity:Mathf.Max(2.4f,range>0?range:4);
+   float reach=Reach(s);
+   float lane=f.index%3==0?0:f.index%3==1?1:-1;
+   bool ranged=reach>=5f&&!float.IsInfinity(reach);
+   // Briefly recover firing distance without endlessly kiting melee opponents.
+   if(ranged&&f.retreat<.52f&&f.Mod("root")<=0&&d.magnitude<Mathf.Min(6f,reach*.77f)){
+    float side=f.team==0?-1:1;
+    var away=d.sqrMagnitude>.01f?-d.normalized:Vector3.right*side;
+    var back=away+Vector3.forward*(lane*3.7f-f.pos.z)*.18f;
+    var next=f.pos+back.normalized*(4.6f*Time.deltaTime/(1+f.Mod("slow")));
+    next.x=Mathf.Clamp(next.x,-6.6f,6.6f);next.z=Mathf.Clamp(next.z,-5.4f,5.4f);
+    f.retreat+=Time.deltaTime;
+    if((next-v.pos).sqrMagnitude>d.sqrMagnitude+.00001f){
+     f.t.position=next;
+     f.Play(f.anim["run"]!=null?"run":"walk");continue;
+    }
+   }
    if(d.magnitude>reach){
     f.approach+=Time.deltaTime;
     if(f.approach>=2.5f && v.Mod("taunt")<=0){
@@ -102,13 +121,19 @@ public partial class Duel : MonoBehaviour {
    }
    if(d.magnitude>reach){
     if(f.Mod("root")>0)continue;
-    float lane=f.index%3==0?0:f.index%3==1?1:-1;
     float z=Mathf.Clamp(v.pos.z+lane*2f,-5.35f,5.35f)-v.pos.z;
     Vector3 offset=new Vector3((f.team==0?-1:1)*(lane==0?1.95f:.78f),0,z);
-    f.t.position=Vector3.MoveTowards(f.pos,v.pos+offset,4*Time.deltaTime/(1+f.Mod("slow")));
+    if(ranged){
+     float dz=Mathf.Clamp(lane*3.8f-v.pos.z,-reach*.72f,reach*.72f);
+     float dx=Mathf.Sqrt(reach*reach*.88f-dz*dz);
+     offset=new Vector3((d.x>=0?-1:1)*dx,0,dz);
+    }
+    var goal=v.pos+offset;
+    goal.x=Mathf.Clamp(goal.x,-6.6f,6.6f);
+    f.t.position=Vector3.MoveTowards(f.pos,goal,4*Time.deltaTime/(1+f.Mod("slow")));
     f.Play(f.anim["run"]!=null?"run":"walk");continue;
    }
-   f.approach=0;
+   f.approach=0;f.retreat=0;
    f.cd[k]=Time.time+Mathf.Max(4,s.coolTime);
    if(k>0)f.nextSkill=k%4+1;
    f.active=k;StartCoroutine(Cast(f,v,s));
