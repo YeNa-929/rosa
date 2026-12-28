@@ -11,6 +11,7 @@ public class DefenseGame : MonoBehaviour
     [Serializable] public class Skill {
         public string aniName;
         public Effect[] effects; public Fx[] fx;
+        public float moveToTarget,moveToTargetPivotX,moveToTargetPivotZ,moveSpeed,moveStartFrame,moveEndFrame;
         public float useTeamBuff,usePartyPlayTeambuff;
         public float skillIndex,range,range_pvp,multiTargetRange,multiTargetRange_pvp,
             damageMul,coolTime,firstHitFrame,hitInterval,maxHitCount,projectile;

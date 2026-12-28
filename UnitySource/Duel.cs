@@ -92,7 +92,7 @@ public partial class Duel : MonoBehaviour {
    float lane=f.index%3==0?0:f.index%3==1?1:-1;
    bool ranged=reach>=5f&&!float.IsInfinity(reach);
    // Briefly recover firing distance without endlessly kiting melee opponents.
-   if(ranged&&f.retreat<.52f&&f.Mod("root")<=0&&d.magnitude<Mathf.Min(6f,reach*.77f)){
+   if(ranged&&!f.data.skills.SkipWhile(x=>x!=s).TakeWhile(x=>x==s||x.skillIndex<0).Any(x=>x.moveSpeed!=0||x.moveToTarget>0)&&f.retreat<.52f&&f.Mod("root")<=0&&d.magnitude<Mathf.Min(6f,reach*.77f)){
     float side=f.team==0?-1:1;
     var away=d.sqrMagnitude>.01f?-d.normalized:Vector3.right*side;
     var back=away+Vector3.forward*(lane*3.7f-f.pos.z)*.18f;
@@ -147,6 +147,46 @@ public partial class Duel : MonoBehaviour {
   DefenseEvent("{\"units\":["+info+"],\"hp\":["+bars+"],\"time\":"+Mathf.Clamp(Mathf.CeilToInt(end-Time.time),0,90)+",\"result\":"+(done?(a>b?1:a<b?2:3):0)+"}");
   if(done){StopAllCoroutines();all=null;}
  }
+ static float MotionStep(DefenseGame.Skill s,float fps,float from,float to){
+  float start=s.moveStartFrame/fps,stop=s.moveEndFrame/fps;
+  float overlap=Mathf.Max(0f,Mathf.Min(stop,to)-Mathf.Max(start,from));
+  return Mathf.Abs(s.moveSpeed)*overlap;
+ }
+ IEnumerator SkillMotion(Fighter f,Fighter target,DefenseGame.Skill s,float fps,float duration){
+  Vector3 dir=f.pos-target.pos;dir.y=0;
+  dir=dir.sqrMagnitude>.001f?dir.normalized:-f.t.forward;
+  float elapsed=0;
+  float begin=s.moveStartFrame/fps;
+  Vector3 start=f.pos;
+  Vector3 right=Vector3.Cross(Vector3.up,-dir);
+  bool shifted=false;
+  while(elapsed<duration){
+   yield return null;
+   if(f.hp<=0||f.Mod("stun")>0)yield break;
+   float next=Mathf.Min(duration,elapsed+Time.deltaTime);
+   float step=s.moveEndFrame>0?MotionStep(s,fps,elapsed,next):Mathf.Abs(s.moveSpeed)*(next-elapsed);
+   elapsed=next;
+   if(elapsed<=begin||f.Mod("root")>0)continue;
+   var point=f.pos;
+   if(s.moveToTarget>0){
+    if(target.hp<=0)yield break;
+    if(!shifted){start=f.pos;shifted=true;}
+    float stop=s.moveToTargetPivotZ;
+    if(stop==0&&s.moveToTargetPivotX==0)stop=1.9f;
+    var goal=target.pos+dir*stop+right*s.moveToTargetPivotX;
+    point=Vector3.Lerp(start,goal,(elapsed-begin)/Mathf.Max(.001f,duration-begin));
+   }else if(s.moveSpeed<0)point+=dir*step;
+   else{
+    float room=Mathf.Max(0f,Vector3.Dot(f.pos-target.pos,dir)-1.9f);
+    point-=dir*Mathf.Min(room,step);
+   }
+   point.x=Mathf.Clamp(point.x,-6.6f,6.6f);
+   point.z=Mathf.Clamp(point.z,-5.4f,5.4f);
+   f.t.position=point;
+   if(s.moveToTarget>0&&(target.pos-point).sqrMagnitude>.001f)
+    f.t.rotation=Quaternion.LookRotation(target.pos-point);
+  }
+ }
  IEnumerator Cast(Fighter f,Fighter v,DefenseGame.Skill first){
   f.until=float.PositiveInfinity;
   foreach(var s in f.data.skills.SkipWhile(x=>x!=first).TakeWhile(x=>x==first||x.skillIndex<0)){
@@ -154,6 +194,11 @@ public partial class Duel : MonoBehaviour {
    var state=f.anim[s.aniName];
    float length=state==null?.8f:Mathf.Clamp(state.length,.35f,3);
    if(state!=null){state.time=0;state.wrapMode=WrapMode.Once;f.anim.CrossFade(s.aniName,.08f);}
+   if(s.moveSpeed!=0||s.moveToTarget>0){
+    float fps=state!=null&&state.clip.frameRate>0?state.clip.frameRate:30f;
+    float stop=s.moveEndFrame>s.moveStartFrame?Mathf.Min(length,s.moveEndFrame/fps):length;
+    StartCoroutine(SkillMotion(f,v,s,fps,stop));
+   }
    PlayOriginal(f,v,s,false,length*.42f);
    yield return new WaitForSeconds(length*.42f);
    if(f.hp<=0)yield break; if(f.Mod("stun")>0)break;
