@@ -10,3 +10,5 @@
 @media(max-width:580px){#tactics label{width:100%;justify-content:space-between}#pick h1{font-size:24px}#board input{max-width:100%}}
 
 @media(orientation:portrait){#hud .life{height:11px}#hud .life b{font-size:10px;line-height:11px}}
+
+.tag.ally,.tag.foe{width:clamp(38px,9vw,60px);min-width:0;padding:1px;border-radius:3px}.tag i{margin:0;border-radius:1px}
