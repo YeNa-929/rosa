@@ -42,7 +42,7 @@ public class DefenseGame : MonoBehaviour
                 var u=units.First(p=>p.id==c.id);
                 int side=i<3?1:-1;
                 var obj=Instantiate(Resources.Load<GameObject>("Units/"+c.prefab),
-                    new Vector3(-6*side,0,i%3==1?3:i%3==2?-3:0),
+                    Duel.Inside(new Vector3(-4.45f*side,Duel.FloorY,i%3==1?2.85f:i%3==2?-2.85f:0)),
                     Quaternion.Euler(0,side*90,0),next.transform);
                 var anim=obj.GetComponentInChildren<Animation>(true);
                 if(!anim)anim=obj.AddComponent<Animation>();
@@ -55,7 +55,7 @@ public class DefenseGame : MonoBehaviour
                 if(bounds.Length>0){
                     var b=bounds[0].bounds;
                     foreach(var mesh in bounds)b.Encapsulate(mesh.bounds);
-                    if(b.size.y>.001f)obj.transform.localScale*=2.4f/b.size.y;
+                    if(b.size.y>.001f)obj.transform.localScale*=2.56f/b.size.y;
                 }
                 fighters[i]=new Duel.Fighter{t=obj.transform,team=i/3,slot=parts.Length>1&&parts[1].Length>i?parts[1][i]-48:i%4,anim=anim,data=u};
             }
