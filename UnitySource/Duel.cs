@@ -13,7 +13,7 @@ public class Duel : MonoBehaviour {
  Fighter[] all; float end,send;
  Camera cam;
  public void Init(Fighter[] fighters){
-  StopAllCoroutines();all=fighters;end=Time.time+90;
+  StopAllCoroutines();all=fighters;end=Time.time+91.5f;foreach(var f in all)f.until=Time.time+1.5f;
   if(!cam){
    foreach(var c in Camera.allCameras)c.enabled=false;
    cam=new GameObject("Match").AddComponent<Camera>();
@@ -22,6 +22,15 @@ public class Duel : MonoBehaviour {
    RenderSettings.fog=false;
    RenderSettings.ambientLight=Color.gray;
    var l=cam.gameObject.AddComponent<Light>();l.type=LightType.Directional;l.intensity=.85f;
+  }
+ }
+ [DllImport("__Internal")] static extern void MarkUnit(int i,float x,float y,float hp);
+ void LateUpdate(){
+  if(all==null||!cam)return;
+  for(int i=0;i<all.Length;i++){
+   var f=all[i];
+   var p=cam.WorldToViewportPoint(f.pos+Vector3.up*2.55f);
+   MarkUnit(i,p.x,1-p.y,f.hp);
   }
  }
  void Update(){
@@ -48,7 +57,7 @@ public class Duel : MonoBehaviour {
   float a=all.Take(3).Sum(x=>x.hp),b=all.Skip(3).Sum(x=>x.hp);
   bool done=a*b==0||Time.time>=end;
   string bars=string.Join(",",all.Select(x=>Mathf.CeilToInt(x.hp)));
-  DefenseEvent("{\"hp\":["+bars+"],\"time\":"+Mathf.Max(0,Mathf.CeilToInt(end-Time.time))+",\"result\":"+(done?(a>b?1:a<b?2:3):0)+"}");
+  DefenseEvent("{\"hp\":["+bars+"],\"time\":"+Mathf.Clamp(Mathf.CeilToInt(end-Time.time),0,90)+",\"result\":"+(done?(a>b?1:a<b?2:3):0)+"}");
   if(done){StopAllCoroutines();all=null;}
  }
  IEnumerator Cast(Fighter f,Fighter v,DefenseGame.Skill first){

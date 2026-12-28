@@ -75,7 +75,7 @@ async function load(){
    $('result').showModal();
   }
  });
- engine=await createUnityInstance($('game'),{dataUrl:'Build/index.html.data?v=5',frameworkUrl:'Build/index.html.framework.js?v=5',codeUrl:'Build/index.html.wasm?v=5',companyName:'YeNa-929',productName:'TeamDuel46',productVersion:'3'},p=>$('go').textContent='준비 '+Math.round(100*p)+'%');
+ engine=await createUnityInstance($('game'),{dataUrl:'Build/index.html.data?v=6',frameworkUrl:'Build/index.html.framework.js?v=6',codeUrl:'Build/index.html.wasm?v=6',companyName:'YeNa-929',productName:'TeamDuel46',productVersion:'3'},p=>$('go').textContent='준비 '+Math.round(100*p)+'%');
  $('go').textContent='대전 시작';update();
 }
 load().catch(e=>{$('names').textContent='불러오기 실패 · '+e.message});
@@ -105,3 +105,4 @@ function labels(home,away){
   }
  };
 }
+

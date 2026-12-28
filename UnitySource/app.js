@@ -57,6 +57,7 @@ async function load(){
  $('go').onclick=()=>{
   const pool=roster.filter(c=>!team.includes(c));
   const enemy=decks[$('enemy').selectedIndex-1];
+  labels($('nick').value.trim()||'아군',enemy?.name||'상대팀');
   players=team.slice();
   if(enemy)players.push(...enemy.ids.map(id=>roster.find(c=>c.id===id)));
   while(players.length<6)players.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
@@ -74,7 +75,34 @@ async function load(){
    $('result').showModal();
   }
  });
- engine=await createUnityInstance($('game'),{dataUrl:'Build/index.html.data?v=4',frameworkUrl:'Build/index.html.framework.js?v=4',codeUrl:'Build/index.html.wasm?v=4',companyName:'YeNa-929',productName:'TeamDuel46',productVersion:'3'},p=>$('go').textContent='준비 '+Math.round(100*p)+'%');
+ engine=await createUnityInstance($('game'),{dataUrl:'Build/index.html.data?v=6',frameworkUrl:'Build/index.html.framework.js?v=6',codeUrl:'Build/index.html.wasm?v=6',companyName:'YeNa-929',productName:'TeamDuel46',productVersion:'3'},p=>$('go').textContent='준비 '+Math.round(100*p)+'%');
  $('go').textContent='대전 시작';update();
 }
 load().catch(e=>{$('names').textContent='불러오기 실패 · '+e.message});
+function labels(home,away){
+ const tags=Array.from({length:6},(_,i)=>{
+  const el=document.createElement('div');
+  el.className='tag '+(i<3?'ally':'foe');
+  el.innerHTML='<span></span><i></i><b>▼</b>';
+  el.firstChild.textContent=(i<3?home:away)+' · '+(i%3+1);
+  document.body.append(el);
+  return el;
+ });
+ window.markUnit=(i,x,y,hp)=>{
+  Object.assign(tags[i],{px:x*innerWidth,py:y*innerHeight,hidden:hp<=0});
+  tags[i].children[1].style.width=100*hp/150+'%';
+  if(i!==5)return;
+  const placed=[];
+  for(const el of tags.filter(t=>!t.hidden).sort((a,b)=>b.py-a.py)){
+   const w=el.offsetWidth;
+   const left=Math.max(2,Math.min(innerWidth-w-2,el.px-w/2));
+   let top=el.py-46;
+   while(placed.some(r=>left<r.right+3&&left+w>r.left-3&&Math.abs(top-r.top)<34))top-=35;
+   top=Math.max(4,top);
+   el.style.transform='translate('+left+'px,'+top+'px)';
+   el.lastChild.style.transform='translateY('+Math.max(0,el.py-46-top)+'px)';
+   placed.push({left,right:left+w,top});
+  }
+ };
+}
+
