@@ -18,10 +18,19 @@ async function load(){
   if(!response.ok)throw Error();
   const rows=await response.json();
   decks=[linkDeck,...rows].filter(d=>typeof d.name==='string'&&Array.isArray(d.ids)&&d.ids.length===3&&new Set(d.ids).size===3&&d.ids.every(id=>roster.some(x=>x.id===id))&&/^[0-3]{3}$/.test(d.order));
-  $('enemy').length=1;
-  for(const d of decks)$('enemy').add(new Option(d.name+' · '+d.ids.map(id=>roster.find(x=>x.id===id).name).join(' / ')));
-  if(decks.includes(linkDeck))$('enemy').selectedIndex=1; $('notice').textContent='등록 덱 '+decks.length+'개';
+  $('enemy').replaceChildren();
+  for(const d of decks){
+   const row=document.createElement('article'), name=document.createElement('strong'),btn=document.createElement('button');
+   name.textContent=d.name;row.append(name);
+   for(const id of d.ids){
+    const img=new Image();img.src='portraits/'+id+'.png';img.alt=img.title=roster.find(c=>c.id===id).name; row.append(img);
+   }
+   btn.textContent='대전하기';btn.onclick=()=>fight(d);
+   row.append(btn);$('enemy').append(row);
+  }
+  $('count').textContent='등록 덱 '+decks.length+'개';
  }
+ initMenus(api);
  $('refresh').onclick=()=>refresh().catch(()=>$('notice').textContent='목록을 불러오지 못했습니다.');
  $('refresh').onclick();
  $('nick').value=localStorage.rosaName||'';
@@ -40,10 +49,12 @@ async function load(){
   }catch{$('notice').textContent='등록 실패 · 잠시 후 다시 시도하세요';}
  };
  const update=()=>{
+  document.querySelectorAll('#tactics label').forEach((l,i)=>l.firstChild.textContent=(team[i]?.name||((i+1)+'번'))+' ');
   $('save').disabled=team.length!==3;
   $('names').textContent=team.map(c=>c.name).join(' · ')||'0 / 3';
   $('go').disabled=!engine||team.length!==3;
  };
+ update();
  for(const c of roster){
   const b=document.createElement('button');
   b.innerHTML='<img alt="" src="portraits/'+c.id+'.png">'+c.name;
@@ -54,29 +65,33 @@ async function load(){
   };
   $('list').append(b);
  }
- $('go').onclick=()=>{
+ $('go').onclick=()=>fight(null);
+ let started=false;
+ function fight(enemy){
+  if(started)return;
+  if(!engine||team.length!==3){$('count').textContent=team.length!==3?'팀 편성에서 세 명을 먼저 선택하세요.':'게임 로딩 중입니다.';return;}
+  started=true;
+  
   const pool=roster.filter(c=>!team.includes(c));
-  const enemy=decks[$('enemy').selectedIndex-1];
+
   labels($('nick').value.trim()||'아군',enemy?.name||'상대팀');
   players=team.slice();
   if(enemy)players.push(...enemy.ids.map(id=>roster.find(c=>c.id===id)));
   while(players.length<6)players.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+  mountHUD(players,$('nick').value.trim()||'아군',enemy?.name||'상대팀');
   engine.SendMessage('DefenseGame','SetTeams',players.map(c=>c.id).join(',')+'|'+order()+(enemy?enemy.order:'301'));
   $('go').disabled=true;
  };
  window.addEventListener('defense-event',({detail:d})=>{
   $('pick').hidden=true;$('hud').hidden=false;
-  $('timer').textContent=d.time;
-  ['blue','red'].forEach((id,i)=>{
-   $(id).innerHTML=players.slice(i*3,i*3+3).map((c,j)=>c.name+'<meter max="150" value="'+d.hp[i*3+j]+'"></meter>').join('');
-  });
+  paintHUD(d);
   if(d.result){
    $('result').querySelector('h2').textContent=['','승리','패배','무승부'][d.result];
    $('result').showModal();
   }
  });
- engine=await createUnityInstance($('game'),{dataUrl:'Build/index.html.data?v=6',frameworkUrl:'Build/index.html.framework.js?v=6',codeUrl:'Build/index.html.wasm?v=6',companyName:'YeNa-929',productName:'TeamDuel46',productVersion:'3'},p=>$('go').textContent='준비 '+Math.round(100*p)+'%');
- $('go').textContent='대전 시작';update();
+ engine=await createUnityInstance($('game'),{dataUrl:'Build/index.html.data?v=7',frameworkUrl:'Build/index.html.framework.js?v=7',codeUrl:'Build/index.html.wasm?v=7',companyName:'YeNa-929',productName:'TeamDuel46',productVersion:'3'},p=>$('go').textContent='준비 '+Math.round(100*p)+'%');
+ $('go').textContent='무작위 대전';update();
 }
 load().catch(e=>{$('names').textContent='불러오기 실패 · '+e.message});
 function labels(home,away){
@@ -89,6 +104,7 @@ function labels(home,away){
   return el;
  });
  window.markUnit=(i,x,y,hp)=>{
+  points[i]={x:x*innerWidth,y:y*innerHeight+innerHeight*.095};
   Object.assign(tags[i],{px:x*innerWidth,py:y*innerHeight,hidden:hp<=0});
   tags[i].children[1].style.width=100*hp/150+'%';
   if(i!==5)return;

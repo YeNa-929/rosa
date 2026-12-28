@@ -1,0 +1,59 @@
+import {DurableObject} from "cloudflare:workers";
+import roster from "./WebSite/characters.json";
+const valid=new Set(roster.characters.map(c=>c.id));
+const origin="https://yena-929.github.io";
+const headers={"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type","Cache-Control":"no-store"};
+export class Decks extends DurableObject{
+ async fetch(req){
+  const db=this.ctx.storage.sql;
+  if(new URL(req.url).pathname==='/posts')return board(req,db);
+  db.exec("CREATE TABLE IF NOT EXISTS decks(owner TEXT PRIMARY KEY, payload TEXT, updated INTEGER)");
+  if(req.method==="GET")return Response.json(db.exec("SELECT payload FROM decks ORDER BY updated DESC LIMIT 200").toArray().map(r=>JSON.parse(r.payload)),{headers});
+  const {name,ids,order,key}=await req.json();
+  if(typeof name!=="string"||!name.trim()||name.length>16||!Array.isArray(ids)||ids.length!==3||new Set(ids).size!==3||!ids.every(id=>valid.has(id))||typeof order!=="string"||!/^[0-3]{3}$/.test(order)||typeof key!=="string"||!/^[a-f0-9-]{36}$/.test(key))return new Response(null,{status:400,headers});
+  const now=Date.now();
+  if(db.exec("SELECT 1 FROM decks WHERE owner=? AND updated>?",key,now-5000).toArray().length)return new Response(null,{status:429,headers});
+  db.exec("INSERT OR REPLACE INTO decks VALUES(?,?,?)",key,JSON.stringify({name:name.trim(),ids,order}),now);
+  db.exec("DELETE FROM decks WHERE owner IN (SELECT owner FROM decks ORDER BY updated DESC LIMIT -1 OFFSET 200)");
+  return Response.json({ok:true},{headers});
+ }
+}
+export default {async fetch(req,env){
+ if(req.method==="OPTIONS")return new Response(null,{headers});
+ if(req.method!=="GET"&&(req.method!=="POST"||req.headers.get("Origin")!==origin||Number(req.headers.get("Content-Length")??9999)>(new URL(req.url).pathname==="/posts"?690000:512)))return new Response(null,{status:403,headers});
+ return env.DECKS.get(env.DECKS.idFromName("arena")).fetch(req);
+}};
+
+async function board(req,db){
+ const reply=(data,status=200)=>Response.json(data,{headers,status});
+ db.exec("CREATE TABLE IF NOT EXISTS posts(id INTEGER PRIMARY KEY AUTOINCREMENT,title TEXT,body TEXT,photo TEXT,salt TEXT,pin TEXT,stamp INTEGER,failed INTEGER DEFAULT 0,locked INTEGER DEFAULT 0)");
+ const id=Number(new URL(req.url).searchParams.get('id'));
+ if(req.method==='GET'){
+  if(id)return reply(db.exec("SELECT title,body,photo FROM posts WHERE id=?",id).toArray()[0]||null);
+  return reply(db.exec("SELECT id,title,stamp,length(photo)>0 as attached FROM posts ORDER BY id DESC LIMIT 100").toArray());
+ }
+ const d=await req.json();
+ if(typeof d.pin!=='string'||!/^\d{4}$/.test(d.pin))return reply({},400);
+ const now=Date.now();
+ const encoder=new TextEncoder();
+ async function digest(salt){
+  const key=await crypto.subtle.importKey('raw',encoder.encode(d.pin),'PBKDF2',false,['deriveBits']);
+  return btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:encoder.encode(salt),iterations:25000},key,256))));
+ }
+ if(id){
+  const row=db.exec("SELECT salt,pin,locked FROM posts WHERE id=?",id).toArray()[0];
+  if(!row||row.locked>now)return reply({},429);
+  if(row.pin!==await digest(row.salt)){
+   db.exec("UPDATE posts SET failed=(failed+1)%5,locked=CASE WHEN failed>=4 THEN ? ELSE 0 END WHERE id=?",now+600000,id);
+   return reply({},403);
+  }
+  db.exec("DELETE FROM posts WHERE id=?",id);
+  return reply({ok:true});
+ }
+ const {title,body,photo=''}=d;
+ if(typeof title!=='string'||!title.trim()||title.length>70||typeof body!=='string'||!body.trim()||body.length>2000||typeof photo!=='string'||photo.length>666668||(photo&&(!photo.startsWith('/9j/')||atob(photo).length>500000)))return reply({},400);
+ const salt=crypto.randomUUID(),pin=await digest(salt);
+ if(db.exec('SELECT 1 FROM posts WHERE stamp>? LIMIT 1',now-10000).toArray().length)return reply({},429);
+ db.exec('INSERT INTO posts(title,body,photo,salt,pin,stamp) VALUES(?,?,?,?,?,?)',title.trim(),body.trim(),photo,salt,pin,now);
+ return reply({ok:true});
+}

@@ -6,8 +6,12 @@ using UnityEngine.Scripting;
 public class DefenseGame : MonoBehaviour
 {
     [Serializable] public class Clip { public string name,path; }
+    [Serializable] public class Fx {public string path;public int role;}
+    [Serializable] public class Effect {public string kind; public float amount,seconds; public int target;}
     [Serializable] public class Skill {
         public string aniName;
+        public Effect[] effects; public Fx[] fx;
+        public float useTeamBuff,usePartyPlayTeambuff;
         public float skillIndex,range,range_pvp,multiTargetRange,multiTargetRange_pvp,
             damageMul,coolTime,firstHitFrame,hitInterval,maxHitCount,projectile;
     }
@@ -37,8 +41,8 @@ public class DefenseGame : MonoBehaviour
                 var u=units.First(p=>p.id==c.id);
                 int side=i<3?1:-1;
                 var obj=Instantiate(Resources.Load<GameObject>("Units/"+c.prefab),
-                    new Vector3(side*(i%3==1?-3:i%3==2?3:0),0,side*-5),
-                    Quaternion.Euler(0,side==1?0:180,0),next.transform);
+                    new Vector3(-6*side,0,i%3==1?3:i%3==2?-3:0),
+                    Quaternion.Euler(0,side*90,0),next.transform);
                 var anim=obj.GetComponentInChildren<Animation>(true);
                 if(!anim)anim=obj.AddComponent<Animation>();
                 foreach(var link in u.clips){

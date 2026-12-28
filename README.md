@@ -1,10 +1,9 @@
-# Monster Defense 46
+# 몬스터길들이기 3 vs 3 팀대전
 
-A one-round, browser-playable Unity WebGL defense prototype using the selected 46 character models.
+[웹에서 플레이](https://yena-929.github.io/rosa/)
 
-- 23 defenders are selectable from the roster.
-- 23 opposing characters appear as enemies during the round.
-- Choose up to five defenders, assign lanes, then start the fight.
-- Use the mouse wheel or pinch gesture to zoom the 3D battlefield.
+46명 중 세 명을 선택하고, 각자의 공격 우선순위를 정합니다. 등록 덱에서 상대를 고르거나 무작위 대전을 시작할 수 있습니다.
 
-The published game is served from GitHub Pages at `https://yena-929.github.io/rosa/`.
+- 닉네임과 덱은 공개되며 같은 브라우저에서 다시 등록하면 교체됩니다.
+- 요청사항에는 사진 한 장을 첨부할 수 있습니다. 사진은 브라우저에서 JPEG로 변환됩니다.
+- 전투는 로컬 시뮬레이션입니다. 원본 능력치 계수와 애니메이션, 효과 데이터를 사용하며 일부 특수 효과와 패시브 판정은 미구현입니다.
