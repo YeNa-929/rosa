@@ -29,17 +29,20 @@ export class Decks extends DurableObject{
   const {name,ids,order,key}=body;
   if(new URL(req.url).pathname==='/mine'){
    if(typeof key!=="string"||!/^[a-f0-9-]{36}$/.test(key))return Response.json(null,{headers});
-   const row=db.exec("SELECT payload,updated FROM decks WHERE owner=?",key).toArray()[0];
-   return Response.json(row?{...JSON.parse(row.payload),revision:row.updated}:null,{headers});
+   const mine=db.exec("SELECT payload,updated FROM decks WHERE substr(owner,1,36)=? ORDER BY updated DESC",key).toArray().map(r=>({...JSON.parse(r.payload),revision:r.updated}));
+   return Response.json(body.all===true?mine:(mine[0]||null),{headers});
   }
   if(typeof name!=="string"||!name.trim()||name.length>16||!Array.isArray(ids)||ids.length!==3||new Set(ids).size!==3||!ids.every(id=>valid.has(id))||typeof order!=="string"||!/^[0-3]{3}$/.test(order)||typeof key!=="string"||!/^[a-f0-9-]{36}$/.test(key))return new Response(null,{status:400,headers});
   const now=Math.max(Date.now(),(db.exec("SELECT MAX(updated) AS last FROM decks").toArray()[0].last||0)+1);
-  if(db.exec("SELECT 1 FROM decks WHERE owner=? AND updated>?",key,now-5000).toArray().length)return new Response(null,{status:429,headers});
-  db.exec("INSERT OR REPLACE INTO decks VALUES(?,?,?)",key,JSON.stringify({name:name.trim(),ids,order}),now);
+  const label=name.trim().normalize('NFC');
+  const previous=db.exec("SELECT owner,payload,updated FROM decks WHERE substr(owner,1,36)=?",key).toArray().find(r=>JSON.parse(r.payload).name.normalize('NFC')===label);
+  if(previous&&previous.updated>now-5000)return new Response(null,{status:429,headers});
+  const owner=previous?.owner??(key+":"+crypto.randomUUID());
+  db.exec("INSERT OR REPLACE INTO decks VALUES(?,?,?)",owner,JSON.stringify({name:label,ids,order}),now);
   db.exec("DELETE FROM decks WHERE owner IN (SELECT owner FROM decks ORDER BY updated DESC LIMIT -1 OFFSET 200)");
   db.exec("CREATE TABLE IF NOT EXISTS results(matchId TEXT PRIMARY KEY, revision INTEGER)");
   db.exec("DELETE FROM results WHERE revision NOT IN (SELECT updated FROM decks)");
-  return Response.json({ok:true,revision:now},{headers});
+  return Response.json({ok:true,revision:now,replaced:!!previous},{headers});
  }
 }
 export default {async fetch(req,env){

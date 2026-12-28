@@ -71,8 +71,8 @@ async function load(){
  let edited=false;
  for(const event of ['input','click'])$('roster').addEventListener(event,()=>edited=true,true);
  $('save').onclick=async()=>{
-  const name=$('nick').value.trim();
-  if(!name){$('notice').textContent='닉네임을 입력하세요';$('nick').focus();return;}
+  const name=$('nick').value.trim().normalize('NFC');
+  if(!name){$('notice').textContent='덱 이름을 입력하세요';$('nick').focus();return;}
   if(!api.write){const params=new URLSearchParams({name,ids:team.map(c=>c.id).join(','),order:order()});
    const url=location.origin+location.pathname+'#'+params;
    try{await navigator.clipboard.writeText(url);$('notice').textContent='대전 링크 복사 완료';}catch{prompt('대전 링크',url)}return;}
@@ -82,9 +82,12 @@ async function load(){
    const key=localStorage.rosaKey ||= crypto.randomUUID();
    const res=await fetch(api.write,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...snapshot,key})});
    if(res.status===429){$('notice').textContent='5초 후 다시 등록하세요';return;} if(!res.ok)throw Error();
-   saved={...snapshot,revision:(await res.json()).revision};
+   const registration=await res.json();
+   saved={...snapshot,revision:registration.revision};
    localStorage.rosaName=name;localStorage.setItem(storeKey,JSON.stringify(saved));
-   await refresh().catch(()=>{});$('notice').textContent='덱을 등록했습니다. 같은 브라우저에서 다시 등록하면 기존 덱이 교체됩니다.';
+   showMine([saved,...mine.filter(x=>x.name!==saved.name)]);
+   await refresh().catch(()=>{});
+   $('notice').textContent=registration.replaced?'같은 이름의 덱을 교체하고 전적을 초기화했습니다.':'새 덱을 추가했습니다.';
   }catch{$('notice').textContent='등록 실패 · 잠시 후 다시 시도하세요';}finally{update()}
  };
  const update=()=>{
@@ -104,14 +107,34 @@ async function load(){
   };
   b.classList.toggle('on',team.includes(c));$('list').append(b);
  }
- if(!valid(saved)&&localStorage.rosaKey&&api.write){
-  fetch(api.write.replace(/\/$/,'')+'/mine',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:localStorage.rosaKey})})
-   .then(r=>r.json()).then(d=>{
-    if(!valid(d)||saved||started)return;
-    saved=d;localStorage.setItem(storeKey,JSON.stringify(d));
-    if(edited)return;
-    restore(d);update();
-    document.querySelectorAll('#list button').forEach((b,i)=>b.classList.toggle('on',team.includes(roster[i])));
+ let mine=[];
+ function showMine(rows){
+  mine=rows.filter(valid);
+  const menu=$('myDecks');
+  menu.replaceChildren(new Option('내 덱 불러오기',''));
+  mine.forEach((d,i)=>menu.add(new Option(d.name,String(i))));
+  menu.hidden=!mine.length;
+ }
+ function choose(d){
+  saved=d;localStorage.setItem(storeKey,JSON.stringify(d));localStorage.rosaName=d.name;
+  restore(d);update();
+  document.querySelectorAll('#list button').forEach((b,i)=>b.classList.toggle('on',team.includes(roster[i])));
+ }
+ $('myDecks').onchange=e=>{
+  if(e.target.value==='')return;
+  choose(mine[Number(e.target.value)]);edited=true;e.target.value='';
+  $('notice').textContent='선택한 덱과 공격 설정을 불러왔습니다.';
+ };
+ if(valid(saved))showMine([saved]);
+ if(localStorage.rosaKey&&api.write){
+  const initial=saved;
+  fetch(api.write.replace(/\/$/,'')+'/mine',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:localStorage.rosaKey,all:true})})
+   .then(r=>r.json()).then(rows=>{
+    if(started||saved!==initial)return;
+    showMine(Array.isArray(rows)?rows:[rows]);
+    if(edited||!mine.length)return;
+    const last=mine.find(d=>d.name===saved?.name);
+    if(!valid(saved)||last&&last.revision!==saved.revision)choose(last||mine[0]);
    }).catch(()=>{});
  }
  $('go').onclick=()=>fight(null);
