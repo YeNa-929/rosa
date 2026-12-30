@@ -90,6 +90,9 @@ public partial class Duel : MonoBehaviour {
    var screenDelta=delta;screenDelta.z*=.77f;
    float gap=screenDelta.magnitude;
    float spacing=unita.team==unitb.team?2.85f:1.8f;
+   // Yield space to a blocked attacker instead of cancelling its movement.
+   if(unita.approach>.52f||unitb.approach>.52f)
+    spacing=unita.team==unitb.team?1.6f:1.48f;
    if(gap>=spacing)continue;
    var push=(gap>.001f?delta/gap:Vector3.forward)*Mathf.Min(8f*Time.deltaTime,(spacing-gap)*.5f);
    if(unita.Mod("root")<=0&&unita.Mod("stun")<=0)unita.t.position+=push;
@@ -116,7 +119,7 @@ public partial class Duel : MonoBehaviour {
    float lane=f.index%3==0?0:f.index%3==1?1:-1;
    bool ranged=reach>=5f&&!float.IsInfinity(reach);
    // Briefly recover firing distance without endlessly kiting melee opponents.
-   if(ranged&&!f.data.skills.SkipWhile(x=>x!=s).TakeWhile(x=>x==s||x.skillIndex<0).Any(x=>x.moveSpeed!=0||x.moveToTarget>0)&&f.retreat<.52f&&f.Mod("root")<=0&&d.magnitude<Mathf.Min(6f,reach*.77f)){
+   if(ranged&&!f.data.skills.SkipWhile(x=>x!=s).TakeWhile(x=>x==s||x.skillIndex<0).Any(x=>x.moveSpeed!=0||x.moveToTarget>0)&&f.retreat<.3f&&f.approach==0&&f.Mod("root")<=0&&d.magnitude<Mathf.Min(6f,reach*.77f)){
     float side=f.team==0?-1:1;
     var away=d.sqrMagnitude>.01f?-d.normalized:Vector3.right*side;
     var back=away+Vector3.forward*(lane*4.25f-f.pos.z)*.18f;
@@ -130,7 +133,7 @@ public partial class Duel : MonoBehaviour {
    }
    if(d.magnitude>reach){
     f.approach+=Time.deltaTime;
-    if(f.approach>=2.5f && v.Mod("taunt")<=0){
+    if((f.approach>=.55f||f.Mod("root")>0) && v.Mod("taunt")<=0){
      Fighter front=null;float best=reach;
      foreach(var other in all){
       if(other.team==f.team||other.hp<=0||other.Mod("hide")>0)continue;
@@ -144,7 +147,13 @@ public partial class Duel : MonoBehaviour {
     }
    }
    if(d.magnitude>reach){
-    if(f.Mod("root")>0)continue;
+    if(k!=0&&(f.approach>=.55f||f.Mod("root")>0)){
+     var basic=f.data.skills.First(x=>x.skillIndex==0);
+     if(d.magnitude<=Reach(basic)){s=basic;k=0;reach=Reach(basic);}
+    }
+   }
+   if(d.magnitude>reach){
+    if(f.Mod("root")>0){f.Play("idle");continue;}
     float z=Mathf.Clamp(v.pos.z+lane*2f,-5.35f,5.35f)-v.pos.z;
     Vector3 offset=new Vector3((f.team==0?-1:1)*(lane==0?1.95f:.78f),0,z);
     if(ranged){
@@ -154,7 +163,8 @@ public partial class Duel : MonoBehaviour {
     }
     var goal=v.pos+offset;
     goal=Inside(goal);
-    f.t.position=Vector3.MoveTowards(f.pos,goal,4*Time.deltaTime/(1+f.Mod("slow")));
+    if(f.approach>.52f||Vector3.Dot(goal-f.pos,d)<=0)goal=v.pos;
+    f.t.position=Vector3.MoveTowards(f.pos,goal,4.6f*Time.deltaTime/(1+f.Mod("slow")));
     f.Play(f.anim["run"]!=null?"run":"walk");continue;
    }
    f.approach=0;f.retreat=0;
@@ -176,7 +186,7 @@ public partial class Duel : MonoBehaviour {
   float overlap=Mathf.Max(0f,Mathf.Min(stop,to)-Mathf.Max(start,from));
   return Mathf.Abs(s.moveSpeed)*overlap;
  }
- IEnumerator SkillMotion(Fighter f,Fighter target,DefenseGame.Skill s,float fps,float duration){
+ IEnumerator SkillMotion(Fighter f,Fighter target,DefenseGame.Skill s,float fps,float duration,float speed){
   Vector3 dir=f.pos-target.pos;dir.y=0;
   dir=dir.sqrMagnitude>.001f?dir.normalized:-f.t.forward;
   float elapsed=0;
@@ -187,7 +197,7 @@ public partial class Duel : MonoBehaviour {
   while(elapsed<duration){
    yield return null;
    if(f.hp<=0||f.Mod("stun")>0)yield break;
-   float next=Mathf.Min(duration,elapsed+Time.deltaTime);
+   float next=Mathf.Min(duration,elapsed+Time.deltaTime*speed);
    float step=s.moveEndFrame>0?MotionStep(s,fps,elapsed,next):Mathf.Abs(s.moveSpeed)*(next-elapsed);
    elapsed=next;
    if(elapsed<=begin||f.Mod("root")>0)continue;
@@ -215,12 +225,14 @@ public partial class Duel : MonoBehaviour {
   foreach(var s in f.data.skills.SkipWhile(x=>x!=first).TakeWhile(x=>x==first||x.skillIndex<0)){
    if(f.hp<=0||(v.hp<=0&&!HasHeal(s)))break;
    var state=f.anim[s.aniName];
-   float length=state==null?.8f:Mathf.Clamp(state.length,.35f,3);
-   if(state!=null){state.time=0;state.wrapMode=WrapMode.Once;f.anim.CrossFade(s.aniName,.08f);}
+   float speed=first.skillIndex==0?1.28f:1.18f;
+   float clipLength=state==null?.8f:Mathf.Clamp(state.length,.35f,3);
+   float length=clipLength/speed;
+   if(state!=null){state.speed=speed;state.time=0;state.wrapMode=WrapMode.Once;f.anim.CrossFade(s.aniName,.08f);}
    if(s.moveSpeed!=0||s.moveToTarget>0){
     float fps=state!=null&&state.clip.frameRate>0?state.clip.frameRate:30f;
-    float stop=s.moveEndFrame>s.moveStartFrame?Mathf.Min(length,s.moveEndFrame/fps):length;
-    StartCoroutine(SkillMotion(f,v,s,fps,stop));
+    float stop=s.moveEndFrame>s.moveStartFrame?Mathf.Min(clipLength,s.moveEndFrame/fps):clipLength;
+    StartCoroutine(SkillMotion(f,v,s,fps,stop,speed));
    }
    DuelAudio(f.index,s.aniName,0,(int)s.skillIndex,length);
    PlayOriginal(f,v,s,false,length*.42f);
@@ -235,7 +247,7 @@ public partial class Duel : MonoBehaviour {
    else Hit(f,v,power);
    yield return new WaitForSeconds(length*.58f);
   }
-  f.active=0;f.until=Time.time+.12f;
+  f.active=0;f.until=Time.time+.06f;
  }
  void Hit(Fighter f,Fighter v,float p){
   if(v.Mod("shield")==0)v.shield=0; if(v.hp<=0||v.Mod("immune")>0&&f.Mod("pierce")==0)return;
