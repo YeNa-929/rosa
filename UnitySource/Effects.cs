@@ -3,8 +3,10 @@ using System.Linq;
 using System.Runtime.InteropServices;
 public partial class Duel {
  [System.Serializable] class Status {
-  public int active; public int[] cd;public string flags;
+  public int active; public bool stone,walking; public string visual; public float x,z; public int[] cd;public string flags;
   public Status(Fighter f){
+   x=f.pos.x;z=f.pos.z;stone=f.gray;walking=f.anim.enabled&&(f.anim.IsPlaying("walk")||f.anim.IsPlaying("run"));
+   visual=string.Join(",",f.visuals.Where(v=>v.Value&&v.Value.activeInHierarchy).Select(v=>v.Key));
    active=f.hp>0?f.active:0;
    cd=f.cd.Skip(1).Select(t=>Mathf.Max(0,Mathf.CeilToInt(t-Time.time))).ToArray();
    flags=string.Join(",",f.states.Keys.Where(k=>f.Mod(k)>0));
@@ -20,16 +22,56 @@ public partial class Duel {
    if(i>0)yield return new WaitForSeconds(interval);
    foreach(var t in all){
     if(t.team!=team||t.hp<=0||t.hp>=150f)continue;
-    t.hp=Mathf.Min(150f,t.hp+step);
+    t.hp=Mathf.Min(150f,t.hp+step*(t.Mod("fear")>0?.65f:1));
     t.states["healing"]=(Time.time+.48f,1f,true);
    }
   }
+ }
+ void Stone(Fighter f,bool on){
+  if(f.gray==on)return;
+  f.gray=on;
+  var block=new MaterialPropertyBlock();
+  foreach(var r in f.t.GetComponentsInChildren<SkinnedMeshRenderer>(true)){
+   r.GetPropertyBlock(block);block.SetFloat("_Stone",on?1:0);r.SetPropertyBlock(block);
+  }
+  f.anim.enabled=!on;
+ }
+ bool Control(Fighter f){
+  Stone(f,f.Mod("stone")>0);
+  if(f.Mod("pause")>0&&Time.time>=f.nextTick){
+   f.nextTick+=1;
+   Hurt(f,150f*(f.Mod("pause")>.3f?.06f:.05f));
+   if(f.hp<=0)return true;
+  }
+  if(f.gray)return true;
+  if(f.Still||f.Panic&&f.Rooted){
+   if(!float.IsInfinity(f.until))f.Play("idle");
+   return true;
+  }
+  if(!f.Panic)return false;
+  if(Time.time>=f.turn){
+   var away=f.threat!=null?f.pos-f.threat.pos:f.t.forward;
+   away.y=0;
+   if(away.sqrMagnitude<.01f)away=f.t.forward;
+   f.flee=Quaternion.Euler(0,Random.Range(-70f,70f),0)*away.normalized;
+   f.turn=Time.time+Random.Range(.42f,.92f);
+  }
+  float step=Time.deltaTime*3.4f/(1+f.Mod("slow"));
+  var next=Inside(f.pos+f.flee*step);
+  if((next-f.pos).sqrMagnitude<step*step*.16f){
+   f.flee=Quaternion.Euler(0,Random.value<.5f?110:-110,0)*f.flee;
+   next=Inside(f.pos+f.flee*step);
+  }
+  if((next-f.pos).sqrMagnitude>.000001f)f.t.rotation=Quaternion.LookRotation(next-f.pos);
+  f.t.position=next;
+  f.Play(f.anim["run"]!=null?"run":"walk");
+  return true;
  }
  void StatusVisual(Fighter t,string name,float seconds){
   var prefab=Resources.Load<GameObject>("Effects/1 project/prefab09/common_buff/debuff_"+name);
   if(!prefab)return;
   if(t.visuals.TryGetValue(name,out var old)&&old)Destroy(old);
-  bool head=name=="stun"||name=="fear"||name=="confusion"||name=="all_panic";
+  bool head=name=="panic"||name=="stun"||name=="fear"||name=="confusion"||name=="all_panic";
   var go=Instantiate(prefab,t.pos+Vector3.up*(head?2.65f:0f),Quaternion.identity);
   go.transform.SetParent(t.t,true);
   t.visuals[name]=go;
@@ -74,7 +116,13 @@ public partial class Duel {
      case "Buff_Def":case "DamageReduce":Set("def");break;
      case "Debuff_Def":Set("break");break;
      case "Debuff_Atk":case "DeBuff_Damage":case "Blind":Set("weak");break;
-     case "Stun":case "Fright":case "Petrification":case "Imprison":case "pause":Set("stun");break;
+     case "Fright":case "Confusion":
+      t.threat=f;t.turn=0;Set(k.ToLowerInvariant());
+      if(k=="Fright")StatusVisual(t,"panic",e.seconds);break;
+     case "Petrification":Set("stone");Stone(t,true);break;
+     case "Charm":t.states["charm"]=(Time.time+e.seconds,.5f,false);StatusVisual(t,"chram",e.seconds);break;
+     case "pause":t.nextTick=Time.time+1;Set(k);break;
+     case "Stun":case "Fear":case "All_Panic":case "Imprison":Set(k.ToLowerInvariant());break;
      case "Snare":Set("root");break;
      case "Debuff_MoveSpeed":case "lazy":Set("slow");break;
      case "Silence":Set("silence");break;

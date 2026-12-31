@@ -1,4 +1,4 @@
-const points=[],statusNames={healing:'회복',atk:'공격↑',def:'방어↑',weak:'공격↓',break:'방어↓',root:'속박',slow:'둔화',stun:'기절',silence:'침묵',taunt:'도발',hide:'은신',immune:'무적',pierce:'관통',shield:'보호막'};
+const points=[],statusNames={healing:'회복',atk:'공격↑',def:'방어↑',weak:'공격↓',break:'방어↓',root:'속박',slow:'둔화',stun:'기절',fright:'공포',fear:'두려움',stone:'석화',confusion:'혼란',all_panic:'주화입마',pause:'정지',imprison:'구속',charm:'매혹',silence:'침묵',taunt:'도발',hide:'은신',immune:'무적',pierce:'관통',shield:'보호막'};
 function mountHUD(players,home,away){
  ['blue','red'].forEach((id,t)=>{
   let box=$(id),title=document.createElement('strong');title.textContent=t?away:home;box.append(title);
@@ -19,6 +19,22 @@ function paintHUD(d){
  d.hp.forEach((hp,i)=>{
   const u=$('unit'+i),n=Math.ceil(hp/1.5)+'%',s=d.units[i];
   u.classList.toggle('dead',!hp);u.querySelector('i').style.width=n;u.querySelector('b').textContent=n;
+  const bar=document.querySelectorAll('.tag')[i];
+  const flags=hp?s.flags.split(','):[];
+  const effect=['stone','pause','charm','stun','confusion','fright','imprison','all_panic','fear'].find(k=>flags.includes(k))||'';
+  if(bar&&bar.dataset.effect!==effect){
+   bar.dataset.effect=effect;
+   bar.querySelector('.statusMark')?.remove();
+   if(effect){
+    const mark=document.createElement('b');
+    mark.className='statusMark';
+    mark.title=statusNames[effect];
+    if(['fright','stun','all_panic','fear','confusion'].includes(effect)){
+     const img=new Image();img.src='status24/'+effect+'.png';img.alt=mark.title;mark.append(img);
+    }else mark.textContent=mark.title;
+    bar.append(mark);
+   }
+  }
   u.querySelector('em').textContent=s.flags.split(',').map(k=>statusNames[k]).join(' ');
   u.querySelectorAll('.skills div').forEach((a,j)=>{
    a.textContent=s.cd[j]||'';a.classList.toggle('casting',j+1===s.active);

@@ -12,8 +12,15 @@ public partial class Duel : MonoBehaviour {
   public float retreat,approach,attack,defense,life;
   public System.Collections.Generic.Dictionary<string,(float end,float value,bool good)> states=new System.Collections.Generic.Dictionary<string,(float,float,bool)>();
   public float Mod(string k)=>states.TryGetValue(k,out var a)&&a.end>Time.time?a.value:0;
-  public float Atk=>attack*(1+Mod("atk"))/(1+Mod("weak"));
-  public float Def=>defense*(1+Mod("def"))/(1+Mod("break"));
+  public Fighter threat;
+  public float turn,nextTick;
+  public Vector3 flee;
+  public bool gray;
+  public bool Rooted=>Mod("root")+Mod("imprison")>0;
+  public bool Panic=>Mod("fright")+Mod("confusion")>0;
+  public bool Still=>Mod("stun")+Mod("pause")+Mod("charm")+Mod("stone")>0;
+  public float Atk=>(1-Mod("all_panic"))*attack*(1+Mod("atk"))/(1+Mod("weak"));
+  public float Def=>Mathf.Max(.05f,(1-Mod("confusion"))*(1-Mod("charm"))*(1-Mod("imprison"))*(Mod("all_panic")>0?.7f:1))*defense*(1+Mod("def"))/(1+Mod("break"));
   public float hp=150,shield,until; public float[] cd=new float[5];
   public Vector3 pos=>t.position;
   public void Play(string n){if(anim[n]!=null&&!anim.IsPlaying(n))anim.CrossFade(n,.1f);}
@@ -71,7 +78,7 @@ public partial class Duel : MonoBehaviour {
   return Mathf.Max(2.4f,s.range>0?s.range:s.range_pvp);
  }
  int NextSkill(Fighter f){
-  if(f.Mod("silence")>0)return 0;
+  if(f.Mod("silence")+f.Mod("all_panic")>0)return 0;
   for(int offset=0;offset<4;offset++){
    int n=(f.nextSkill-1+offset)%4+1;
    if(f.cd[n]>Time.time)continue;
@@ -96,8 +103,8 @@ public partial class Duel : MonoBehaviour {
     spacing=unita.team==unitb.team?1.6f:1.48f;
    if(gap>=spacing)continue;
    var push=(gap>.001f?delta/gap:Vector3.forward)*Mathf.Min(8f*Time.deltaTime,(spacing-gap)*.5f);
-   if(unita.Mod("root")<=0&&unita.Mod("stun")<=0)unita.t.position+=push;
-   if(unitb.Mod("root")<=0&&unitb.Mod("stun")<=0)unitb.t.position-=push;
+   if(!unita.Rooted&&!unita.Still)unita.t.position+=push;
+   if(!unitb.Rooted&&!unitb.Still)unitb.t.position-=push;
   }
   foreach(var unit in all){
    unit.t.position=Inside(unit.pos);
@@ -107,7 +114,7 @@ public partial class Duel : MonoBehaviour {
   float zoom=Mathf.Max(Round?5.35f:6.1f,(Mathf.Max(Round?3.65f:4.1f,span)+1.15f)/cam.aspect);
   cam.orthographicSize=zoom>=cam.orthographicSize||Time.time<end-90f?zoom:Mathf.Lerp(cam.orthographicSize,zoom,1-Mathf.Exp(-2*Time.deltaTime));
   foreach(var f in all){
-   if(f.hp<=0||f.until>Time.time||f.Mod("stun")>0)continue;
+   if(f.hp<=0||Control(f)||f.until>Time.time)continue;
    var v=all.Where(x=>x.hp>0&&x.team!=f.team)
     .OrderByDescending(x=>x.Mod("taunt")-x.Mod("hide"))
     .ThenBy(x=>(f.slot<2?x.Atk:x.Def)*(f.slot%2==0?-1:1)).ThenBy(x=>x.index).FirstOrDefault();
@@ -120,7 +127,7 @@ public partial class Duel : MonoBehaviour {
    float lane=f.index%3==0?0:f.index%3==1?1:-1;
    bool ranged=reach>=5f&&!float.IsInfinity(reach);
    // Briefly recover firing distance without endlessly kiting melee opponents.
-   if(ranged&&!f.data.skills.SkipWhile(x=>x!=s).TakeWhile(x=>x==s||x.skillIndex<0).Any(x=>x.moveSpeed!=0||x.moveToTarget>0)&&f.retreat<.3f&&f.approach==0&&f.Mod("root")<=0&&d.magnitude<Mathf.Min(6f,reach*.77f)){
+   if(ranged&&!f.data.skills.SkipWhile(x=>x!=s).TakeWhile(x=>x==s||x.skillIndex<0).Any(x=>x.moveSpeed!=0||x.moveToTarget>0)&&f.retreat<.3f&&f.approach==0&&!f.Rooted&&d.magnitude<Mathf.Min(6f,reach*.77f)){
     float side=f.team==0?-1:1;
     var away=d.sqrMagnitude>.01f?-d.normalized:Vector3.right*side;
     var back=away+Vector3.forward*(lane*4.25f-f.pos.z)*.18f;
@@ -134,7 +141,7 @@ public partial class Duel : MonoBehaviour {
    }
    if(d.magnitude>reach){
     f.approach+=Time.deltaTime;
-    if((f.approach>=.55f||f.Mod("root")>0) && v.Mod("taunt")<=0){
+    if((f.approach>=.55f||f.Rooted) && v.Mod("taunt")<=0){
      Fighter front=null;float best=reach;
      foreach(var other in all){
       if(other.team==f.team||other.hp<=0||other.Mod("hide")>0)continue;
@@ -148,13 +155,13 @@ public partial class Duel : MonoBehaviour {
     }
    }
    if(d.magnitude>reach){
-    if(k!=0&&(f.approach>=.55f||f.Mod("root")>0)){
+    if(k!=0&&(f.approach>=.55f||f.Rooted)){
      var basic=f.data.skills.First(x=>x.skillIndex==0);
      if(d.magnitude<=Reach(basic)){s=basic;k=0;reach=Reach(basic);}
     }
    }
    if(d.magnitude>reach){
-    if(f.Mod("root")>0){f.Play("idle");continue;}
+    if(f.Rooted){f.Play("idle");continue;}
     float z=Mathf.Clamp(v.pos.z+lane*2f,-5.35f,5.35f)-v.pos.z;
     Vector3 offset=new Vector3((f.team==0?-1:1)*(lane==0?1.95f:.78f),0,z);
     if(ranged){
@@ -197,11 +204,11 @@ public partial class Duel : MonoBehaviour {
   bool shifted=false;
   while(elapsed<duration){
    yield return null;
-   if(f.hp<=0||f.Mod("stun")>0)yield break;
+   if(f.hp<=0||f.Panic||f.Mod("stone")>0||f.Mod("pause")>0||f.Mod("charm")>0)yield break;
    float next=Mathf.Min(duration,elapsed+Time.deltaTime*speed);
    float step=s.moveEndFrame>0?MotionStep(s,fps,elapsed,next):Mathf.Abs(s.moveSpeed)*(next-elapsed);
    elapsed=next;
-   if(elapsed<=begin||f.Mod("root")>0)continue;
+   if(elapsed<=begin||f.Rooted)continue;
    var point=f.pos;
    if(s.moveToTarget>0){
     if(target.hp<=0)yield break;
@@ -224,7 +231,7 @@ public partial class Duel : MonoBehaviour {
  IEnumerator Cast(Fighter f,Fighter v,DefenseGame.Skill first){
   f.until=float.PositiveInfinity;
   foreach(var s in f.data.skills.SkipWhile(x=>x!=first).TakeWhile(x=>x==first||x.skillIndex<0)){
-   if(f.hp<=0||(v.hp<=0&&!HasHeal(s)))break;
+   if(f.hp<=0||f.Panic||f.Mod("stone")>0||f.Mod("pause")>0||f.Mod("charm")>0||(v.hp<=0&&!HasHeal(s)))break;
    var state=f.anim[s.aniName];
    float speed=first.skillIndex==0?1.28f:1.18f;
    float clipLength=state==null?.8f:Mathf.Clamp(state.length,.35f,3);
@@ -238,7 +245,7 @@ public partial class Duel : MonoBehaviour {
    DuelAudio(f.index,s.aniName,0,(int)s.skillIndex,length);
    PlayOriginal(f,v,s,false,length*.42f);
    yield return new WaitForSeconds(length*.42f);
-   if(f.hp<=0)yield break; if(f.Mod("stun")>0)break;
+   if(f.hp<=0)yield break; if(f.Panic||f.Mod("stone")>0||f.Mod("pause")>0||f.Mod("charm")>0)break;
    float r=s.multiTargetRange_pvp>0?s.multiTargetRange_pvp:s.multiTargetRange;
    float power=Mathf.Clamp(s.damageMul*2,3,24)*f.Atk/13;
    DuelAudio(f.index,s.aniName,1,(int)s.skillIndex,length);
@@ -252,9 +259,14 @@ public partial class Duel : MonoBehaviour {
  }
  void Hit(Fighter f,Fighter v,float p){
   if(v.Mod("shield")==0)v.shield=0; if(v.hp<=0||v.Mod("immune")>0&&f.Mod("pierce")==0)return;
-  p*=360/(v.life*v.Def); 
+  if(f.Mod("fear")>0&&Random.value<f.Mod("fear"))return;
+  p*=360/(v.life*v.Def);
+  Hurt(v,p);
+ }
+ void Hurt(Fighter v,float p){
+  p*=1+v.Mod("imprison")+v.Mod("pause")+(v.Mod("fear")>0?.25f:0); 
   v.hp=Mathf.Max(0,v.hp-Mathf.Max(0,p-v.shield));v.shield=Mathf.Max(0,v.shield-p);
-  if(v.hp==0){ClearVisuals(v);DuelAudio(v.index,"die",2,0,0);v.anim.Stop();v.Play("die");}
+  if(v.hp==0){Stone(v,false);ClearVisuals(v);DuelAudio(v.index,"die",2,0,0);v.anim.Stop();v.Play("die");}
  }
  IEnumerator Field(Fighter f,Vector3 center,float radius,float power){
   int team=f.team;
