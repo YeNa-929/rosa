@@ -7,322 +7,577 @@
       "name": "냉혈의 로쉬",
       "grade": 200,
       "prefab": "mob_srobot/mob_srobot01",
-      "team": "defense"
+      "team": "defense",
+      "portraitFit": [
+        1.023,
+        -0.4,
+        -1.6
+      ]
     },
     {
       "id": 501,
       "name": "로쉬 제1형태",
       "grade": 200,
       "prefab": "mob_srobot/mob_srobot02",
-      "team": "enemy"
+      "team": "enemy",
+      "portraitFit": [
+        1.023,
+        0.0,
+        -1.6
+      ]
     },
     {
       "id": 502,
       "name": "로쉬 제2형태",
       "grade": 200,
       "prefab": "mob_srobot/mob_srobot03",
-      "team": "defense"
+      "team": "defense",
+      "portraitFit": [
+        1.027,
+        -0.2,
+        -1.81
+      ]
     },
     {
       "id": 503,
       "name": "기암괴철 메르고",
       "grade": 200,
       "prefab": "mob_sgolem/mob_sgolem01",
-      "team": "enemy"
+      "team": "enemy",
+      "portraitFit": [
+        1.004,
+        0.0,
+        -0.78
+      ]
     },
     {
       "id": 504,
       "name": "메르고 제1형태",
       "grade": 200,
       "prefab": "mob_sgolem/mob_sgolem02",
-      "team": "defense"
+      "team": "defense",
+      "portraitFit": [
+        1.009,
+        -0.2,
+        -0.99
+      ]
     },
     {
       "id": 505,
       "name": "메르고 제2형태",
       "grade": 200,
       "prefab": "mob_sgolem/mob_sgolem03",
-      "team": "enemy"
+      "team": "enemy",
+      "portraitFit": [
+        1.0,
+        0.2,
+        -0.78
+      ]
     },
     {
       "id": 506,
       "name": "절명의 루미엔",
       "grade": 200,
       "prefab": "mob_sdragon/mob_sdragon01",
-      "team": "defense"
+      "team": "defense",
+      "portraitFit": [
+        1.286,
+        -3.26,
+        -13.31
+      ]
     },
     {
       "id": 507,
       "name": "루미엔 제1형태",
       "grade": 200,
       "prefab": "mob_sdragon/mob_sdragon02",
-      "team": "enemy"
+      "team": "enemy",
+      "portraitFit": [
+        1.286,
+        1.0,
+        -13.31
+      ]
     },
     {
       "id": 508,
       "name": "루미엔 제2형태",
       "grade": 200,
       "prefab": "mob_sdragon/mob_sdragon03",
-      "team": "defense"
+      "team": "defense",
+      "portraitFit": [
+        1.293,
+        4.04,
+        -12.38
+      ]
     },
     {
       "id": 509,
       "name": "무법의 아비스",
       "grade": 200,
       "prefab": "mob_smonster/mob_smonster01",
-      "team": "enemy"
+      "team": "enemy",
+      "portraitFit": [
+        1.286,
+        3.26,
+        -9.04
+      ]
     },
     {
       "id": 510,
       "name": "아비스 제1형태",
       "grade": 200,
       "prefab": "mob_smonster/mob_smonster02",
-      "team": "defense"
+      "team": "defense",
+      "portraitFit": [
+        1.286,
+        2.76,
+        -9.29
+      ]
     },
     {
       "id": 511,
       "name": "아비스 제2형태",
       "grade": 200,
       "prefab": "mob_smonster/mob_smonster03",
-      "team": "enemy"
+      "team": "enemy",
+      "portraitFit": [
+        1.286,
+        2.76,
+        -9.29
+      ]
     },
     {
       "id": 512,
       "name": "신검 미르",
       "grade": 200,
       "prefab": "mob_sgeneral/mob_sgeneral01",
-      "team": "defense"
+      "team": "defense",
+      "portraitFit": [
+        1.19,
+        1.86,
+        -8.6
+      ]
     },
     {
       "id": 513,
       "name": "미르 제1형태",
       "grade": 200,
       "prefab": "mob_sgeneral/mob_sgeneral02",
-      "team": "enemy"
+      "team": "enemy",
+      "portraitFit": [
+        1.197,
+        -1.4,
+        -6.55
+      ]
     },
     {
       "id": 514,
       "name": "미르 제2형태",
       "grade": 200,
       "prefab": "mob_sgeneral/mob_sgeneral03",
-      "team": "defense"
+      "team": "defense",
+      "portraitFit": [
+        1.19,
+        0.23,
+        -5.35
+      ]
     },
     {
       "id": 515,
       "name": "신동 예음",
       "grade": 200,
       "prefab": "mob_slittlegirl/mob_slittlegirl01",
-      "team": "enemy"
+      "team": "enemy",
+      "portraitFit": [
+        1.271,
+        -1.74,
+        -13.16
+      ]
     },
     {
       "id": 516,
       "name": "예음 제1형태",
       "grade": 200,
       "prefab": "mob_slittlegirl/mob_slittlegirl02",
-      "team": "defense"
+      "team": "defense",
+      "portraitFit": [
+        1.278,
+        -0.75,
+        -13.48
+      ]
     },
     {
       "id": 517,
       "name": "예음 제2형태",
       "grade": 200,
       "prefab": "mob_slittlegirl/mob_slittlegirl03",
-      "team": "enemy"
+      "team": "enemy",
+      "portraitFit": [
+        1.278,
+        -0.75,
+        -13.48
+      ]
     },
     {
       "id": 518,
       "name": "암흑의 신 제라",
       "grade": 200,
       "prefab": "mob_sgod/mob_sgod01",
-      "team": "defense"
+      "team": "defense",
+      "portraitFit": [
+        1.178,
+        -3.45,
+        -8.97
+      ]
     },
     {
       "id": 519,
       "name": "제라 제1형태",
       "grade": 200,
       "prefab": "mob_sgod/mob_sgod02",
-      "team": "enemy"
+      "team": "enemy",
+      "portraitFit": [
+        1.178,
+        -3.45,
+        -8.97
+      ]
     },
     {
       "id": 520,
       "name": "제라 제2형태",
       "grade": 200,
       "prefab": "mob_sgod/mob_sgod03",
-      "team": "defense"
+      "team": "defense",
+      "portraitFit": [
+        1.178,
+        -3.45,
+        -8.97
+      ]
     },
     {
       "id": 850,
       "name": "복수의 화사",
       "grade": 100,
-      "prefab": "mob_efire/mob_efire01",
-      "team": "enemy"
+      "prefab": "mob_efire/mob_efire01_s06",
+      "team": "enemy",
+      "skinName": "길드불꽃 화사",
+      "portraitFit": [
+        1.433,
+        -5.04,
+        -19.87
+      ]
     },
     {
       "id": 851,
       "name": "꼬마사또 단동",
       "grade": 100,
-      "prefab": "mob_eraccoon/mob_eraccoon01",
-      "team": "defense"
+      "prefab": "mob_eraccoon/mob_eraccoon01_s05",
+      "team": "defense",
+      "skinName": "단동 20단",
+      "portraitFit": [
+        1.433,
+        -1.12,
+        -19.87
+      ]
     },
     {
       "id": 852,
       "name": "무극의 설호랑",
       "grade": 100,
-      "prefab": "mob_emaster/mob_emaster01",
-      "team": "enemy"
+      "prefab": "mob_emaster/mob_emaster01_s05",
+      "team": "enemy",
+      "skinName": "설호랑 20단",
+      "portraitFit": [
+        1.178,
+        0.46,
+        -8.97
+      ]
     },
     {
       "id": 853,
       "name": "마성의 악사 묵현",
       "grade": 100,
-      "prefab": "mob_eflute/mob_eflute01",
-      "team": "defense"
+      "prefab": "mob_eflute/mob_eflute01_s05",
+      "team": "defense",
+      "skinName": "묵현 20단",
+      "portraitFit": [
+        1.178,
+        2.07,
+        -8.97
+      ]
     },
     {
       "id": 854,
       "name": "만물의 명강",
       "grade": 100,
-      "prefab": "mob_etrident/mob_etrident01",
-      "team": "enemy"
+      "prefab": "mob_etrident/mob_etrident01_s06",
+      "team": "enemy",
+      "skinName": "길드신수 명강",
+      "portraitFit": [
+        1.184,
+        -0.23,
+        -8.79
+      ]
     },
     {
       "id": 855,
       "name": "염파선 마요",
       "grade": 101,
-      "prefab": "mob_wsheep/mob_wsheep01",
-      "team": "defense"
+      "prefab": "mob_wsheep/mob_wsheep01_s05",
+      "team": "defense",
+      "skinName": "마요 20단",
+      "portraitFit": [
+        1.389,
+        -5.15,
+        -17.9
+      ]
     },
     {
       "id": 856,
       "name": "진패왕 흑권",
       "grade": 101,
-      "prefab": "mob_wcow/mob_wcow01",
-      "team": "enemy"
+      "prefab": "mob_wcow/mob_wcow01_s05",
+      "team": "enemy",
+      "skinName": "흑권 20단",
+      "portraitFit": [
+        0.983,
+        0.0,
+        -0.19
+      ]
     },
     {
       "id": 857,
       "name": "편검마녀 마화",
       "grade": 101,
-      "prefab": "mob_wdog/mob_wdog01",
-      "team": "defense"
+      "prefab": "mob_wdog/mob_wdog01_s05",
+      "team": "defense",
+      "skinName": "마화 20단",
+      "portraitFit": [
+        1.082,
+        -0.42,
+        -4.23
+      ]
     },
     {
       "id": 858,
       "name": "염마 소호",
       "grade": 101,
-      "prefab": "mob_wtiger/mob_wtiger01",
-      "team": "enemy"
+      "prefab": "mob_wtiger/mob_wtiger01_s06",
+      "team": "enemy",
+      "skinName": "길드염마 소호",
+      "portraitFit": [
+        2.184,
+        1.28,
+        -53.33
+      ]
     },
     {
       "id": 859,
       "name": "멸하지존 유진",
       "grade": 101,
-      "prefab": "mob_wdragon/mob_wdragon01",
-      "team": "defense"
+      "prefab": "mob_wdragon/mob_wdragon01_s06",
+      "team": "defense",
+      "skinName": "길드지존 유진",
+      "portraitFit": [
+        1.066,
+        0.21,
+        -3.54
+      ]
     },
     {
       "id": 860,
       "name": "철옹대장 야홍",
       "grade": 102,
-      "prefab": "mob_dhong/mob_dhong01",
-      "team": "enemy"
+      "prefab": "mob_dhong/mob_dhong01_s05",
+      "team": "enemy",
+      "skinName": "야홍 20단",
+      "portraitFit": [
+        1.082,
+        0.0,
+        -3.17
+      ]
     },
     {
       "id": 861,
       "name": "성천군자 카일",
       "grade": 102,
-      "prefab": "mob_dkyle/mob_dkyle01",
-      "team": "defense"
+      "prefab": "mob_dkyle/mob_dkyle01_s06",
+      "team": "defense",
+      "skinName": "길드점술사 카일",
+      "portraitFit": [
+        1.184,
+        1.16,
+        -8.79
+      ]
     },
     {
       "id": 862,
       "name": "백오환녀 서령",
       "grade": 102,
-      "prefab": "mob_dsummoner/mob_dsummoner01",
-      "team": "enemy"
+      "prefab": "mob_dsummoner/mob_dsummoner01_s05",
+      "team": "enemy",
+      "skinName": "서령 20단",
+      "portraitFit": [
+        1.087,
+        0.0,
+        -4.88
+      ]
     },
     {
       "id": 863,
       "name": "구천마령 소혼",
       "grade": 102,
-      "prefab": "mob_dhon/mob_dhon01",
-      "team": "defense"
+      "prefab": "mob_dhon/mob_dhon01_s05",
+      "team": "defense",
+      "skinName": "소혼 20단",
+      "portraitFit": [
+        1.047,
+        0.0,
+        3.07
+      ]
     },
     {
       "id": 864,
       "name": "파천마황 진카일",
       "grade": 102,
-      "prefab": "mob_dzkyle/mob_dzkyle01",
-      "team": "enemy"
+      "prefab": "mob_dzkyle/mob_dzkyle01_s06",
+      "team": "enemy",
+      "skinName": "길드마황 진카일",
+      "portraitFit": [
+        1.184,
+        0.69,
+        -8.79
+      ]
     },
     {
       "id": 865,
       "name": "작열화인 크레스",
       "grade": 103,
-      "prefab": "mob_nkresnik/mob_nkresnik01",
-      "team": "defense"
+      "prefab": "mob_nkresnik/mob_nkresnik01_s05",
+      "team": "defense",
+      "skinName": "크레스 20단",
+      "portraitFit": [
+        1.184,
+        -0.23,
+        -8.79
+      ]
     },
     {
       "id": 866,
       "name": "철완신병 페르미어",
       "grade": 103,
-      "prefab": "mob_nferrmier/mob_nferrmier01",
-      "team": "enemy"
+      "prefab": "mob_nferrmier/mob_nferrmier01_s05",
+      "team": "enemy",
+      "skinName": "페르미어 20단",
+      "portraitFit": [
+        1.178,
+        -2.07,
+        -8.51
+      ]
     },
     {
       "id": 867,
       "name": "살신성령 헤르바",
       "grade": 103,
-      "prefab": "mob_nherba/mob_nherba01",
-      "team": "defense"
+      "prefab": "mob_nherba/mob_nherba01_s06",
+      "team": "defense",
+      "skinName": "길드요정 헤르바",
+      "portraitFit": [
+        1.184,
+        -0.23,
+        -8.79
+      ]
     },
     {
       "id": 868,
       "name": "몽환지존 에레나",
       "grade": 103,
-      "prefab": "mob_nerena/mob_nerena01",
-      "team": "enemy"
+      "prefab": "mob_nerena/mob_nerena01_s06",
+      "team": "enemy",
+      "skinName": "길드통제관 에레나",
+      "portraitFit": [
+        1.178,
+        -2.3,
+        -8.51
+      ]
     },
     {
       "id": 869,
       "name": "태초의 나투라스",
       "grade": 103,
-      "prefab": "mob_nnaturas/mob_nnaturas01",
-      "team": "defense"
+      "prefab": "mob_nnaturas/mob_nnaturas01_s06",
+      "team": "defense",
+      "skinName": "길드원신 나투라스",
+      "portraitFit": [
+        1.178,
+        1.15,
+        -7.59
+      ]
     },
     {
       "id": 870,
       "name": "별빛천성 제니&미니",
       "grade": 104,
-      "prefab": "mob_ztwin/mob_ztwin01",
-      "team": "enemy"
+      "prefab": "mob_ztwin/mob_ztwin01_s05",
+      "team": "enemy",
+      "skinName": "제니&미니 20단",
+      "portraitFit": [
+        1.38,
+        3.5,
+        -17.52
+      ]
     },
     {
       "id": 871,
       "name": "절대군림 라이칸",
       "grade": 104,
-      "prefab": "mob_zlion/mob_zlion01",
-      "team": "defense"
+      "prefab": "mob_zlion/mob_zlion01_s06",
+      "team": "defense",
+      "skinName": "길드통솔자 라이칸",
+      "portraitFit": [
+        1.032,
+        0.2,
+        -2.42
+      ]
     },
     {
       "id": 872,
       "name": "수호천성 타우르",
       "grade": 104,
-      "prefab": "mob_zcow/mob_zcow01",
-      "team": "enemy"
+      "prefab": "mob_zcow/mob_zcow01_s05",
+      "team": "enemy",
+      "skinName": "타우르 20단",
+      "portraitFit": [
+        0.987,
+        0.0,
+        0.0
+      ]
     },
     {
       "id": 873,
       "name": "천년지애 베라",
       "grade": 104,
-      "prefab": "mob_zpuppy/mob_zpuppy01",
-      "team": "defense"
+      "prefab": "mob_zpuppy/mob_zpuppy01_s05",
+      "team": "defense",
+      "skinName": "베라 20단",
+      "portraitFit": [
+        0.987,
+        0.19,
+        0.0
+      ]
     },
     {
       "id": 874,
       "name": "운명성좌 리비안",
       "grade": 104,
-      "prefab": "mob_zrabbit/mob_zrabbit01",
-      "team": "enemy"
+      "prefab": "mob_zrabbit/mob_zrabbit01_s05",
+      "team": "enemy",
+      "skinName": "리비안 20단",
+      "portraitFit": [
+        1.056,
+        0.0,
+        3.09
+      ]
     }
   ]
 }

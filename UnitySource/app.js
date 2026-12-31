@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id);
 let team=[],engine,players;
 async function load(){
- const roster=(await (await fetch('characters.json')).json()).characters;
+ const roster=(await (await fetch('characters.json?v=26')).json()).characters;
  for(let i=1;i<=3;i++){
    const label=document.createElement('label');
    label.innerHTML=i+'번 <select><option>공격력 높은 적</option><option>공격력 낮은 적</option><option>방어력 높은 적</option><option>방어력 낮은 적</option></select> ';
@@ -52,7 +52,7 @@ async function load(){
    const row=document.createElement('article'), name=document.createElement('strong'),btn=document.createElement('button');
    name.textContent=d.name;row.append(name);
    for(const id of d.ids){
-    const img=new Image();img.src='faces/'+id+'.png';img.alt=img.title=roster.find(c=>c.id===id).name; row.append(img);
+    const img=new Image();img.src='faces/'+id+'.png?v=26';img.alt=img.title=roster.find(c=>c.id===id).name; row.append(img);
    }
    btn.textContent='대전하기';btn.onclick=()=>fight(d);
    if(d.revision){
@@ -99,7 +99,9 @@ async function load(){
  update();
  for(const c of roster){
   const b=document.createElement('button');
-  b.innerHTML='<img alt="" src="portraits/'+c.id+'.png">'+c.name;
+  b.title=c.skinName||c.name; b.innerHTML='<span style="display:block;overflow:hidden"><img alt="" src="portraits/'+c.id+'.png?v=26"></span>'+c.name;
+  const [zoom,dx,dy]=c.portraitFit||[1,0,0];
+  b.querySelector('img').style.transform='translate('+dx+'%,'+dy+'%) scale('+zoom+')';
   b.onclick=()=>{
    if(team.includes(c))team=team.filter(x=>x!==c);
    else if(team.length<3)team.push(c);
@@ -169,7 +171,7 @@ async function load(){
    $('result').showModal();
   }
  });
- engine=await createUnityInstance($('game'),{dataUrl:'Build/index.html.data?v=25',frameworkUrl:'Build/index.html.framework.js?v=19',codeUrl:'Build/index.html.wasm?v=25',companyName:'YeNa-929',productName:'TeamDuel46',productVersion:'3'},p=>$('go').textContent='준비 '+Math.round(100*p)+'%');
+ engine=await createUnityInstance($('game'),{dataUrl:'Build/index.html.data?v=26',frameworkUrl:'Build/index.html.framework.js?v=19',codeUrl:'Build/index.html.wasm?v=26',companyName:'YeNa-929',productName:'TeamDuel46',productVersion:'3'},p=>$('go').textContent='준비 '+Math.round(100*p)+'%');
  $('go').textContent='무작위 대전';update();
 }
 load().catch(e=>{$('names').textContent='불러오기 실패 · '+e.message});

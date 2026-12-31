@@ -59,9 +59,9 @@ public partial class Duel : MonoBehaviour {
  public void Init(Fighter[] fighters){
   StopAllCoroutines();all=fighters;end=Time.time+91.5f;for(int i=0;i<6;i++){
    var f=all[i];f.index=i;f.until=Time.time+1.5f+(i%3)*.28f;
-   f.attack=.76f*Mathf.Lerp(13,f.data.atkScale,.65f);
-   f.defense=1.18f*Mathf.Lerp(18,f.data.defScale,.6f);
-   f.life=2.65f*Mathf.Lerp(20,f.data.hpScale,.6f);
+   f.attack=.76f*f.data.maxAtkScale;
+   f.defense=1.18f*f.data.maxDefScale;
+   f.life=2.65f*f.data.maxHpScale;
   }
   if(!cam){
    foreach(var c in Camera.allCameras)c.enabled=false;
@@ -81,7 +81,7 @@ public partial class Duel : MonoBehaviour {
   if(all==null||!cam)return;
   for(int i=0;i<all.Length;i++){
    var f=all[i];
-   var p=cam.WorldToViewportPoint(f.pos+Vector3.up*2.72f);
+   var p=cam.WorldToViewportPoint(f.pos+Vector3.up*f.data.barHeight);
    MarkUnit(i,p.x,1-p.y,f.hp);
   }
  }

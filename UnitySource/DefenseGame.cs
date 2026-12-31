@@ -16,7 +16,7 @@ public class DefenseGame : MonoBehaviour
         public float skillIndex,range,range_pvp,multiTargetRange,multiTargetRange_pvp,
             damageMul,coolTime,firstHitFrame,hitInterval,maxHitCount,projectile;
     }
-    [Serializable] public class Unit { public int id; public float atkScale,defScale,hpScale; public Clip[] clips; public Skill[] skills; }
+    [Serializable] public class Unit { public int id; public float atkScale,defScale,hpScale,maxAtkScale,maxDefScale,maxHpScale,modelScale,barHeight; public Clip[] clips; public Skill[] skills; }
     [Serializable] class Data { public Unit[] units; }
     [Serializable] class Character { public int id; public string prefab; }
     [Serializable] class Pool { public Character[] eligibleCharacters; }
@@ -57,12 +57,9 @@ public class DefenseGame : MonoBehaviour
                     if(!clip)throw new Exception(link.path);
                     anim.AddClip(clip,link.name);
                 }
-                var bounds=obj.GetComponentsInChildren<SkinnedMeshRenderer>(true);
-                if(bounds.Length>0){
-                    var b=bounds[0].bounds;
-                    foreach(var mesh in bounds)b.Encapsulate(mesh.bounds);
-                    if(b.size.y>.001f)obj.transform.localScale*=2.56f/b.size.y;
-                }
+                obj.transform.localScale*=u.modelScale;
+                if(anim["idle"]==null&&anim["wait"]!=null)anim.AddClip(anim["wait"].clip,"idle");
+                if(anim["idle"]!=null){anim["idle"].wrapMode=WrapMode.Loop;anim.Play("idle");}
                 fighters[i]=new Duel.Fighter{t=obj.transform,team=i/3,slot=parts.Length>1&&parts[1].Length>i?parts[1][i]-48:i%4,anim=anim,data=u};
             }
         }catch{Destroy(next);throw;}

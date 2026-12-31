@@ -4,7 +4,7 @@ function mountHUD(players,home,away){
   let box=$(id),title=document.createElement('strong');title.textContent=t?away:home;box.append(title);
   players.slice(t*3,t*3+3).forEach((c,j)=>{
    let card=document.createElement('div');card.className='fighter';card.title=c.name;card.id='unit'+(3*t+j);
-   card.innerHTML='<div class="face"><img src="faces/'+c.id+'.png"><div class="life"><i></i><b></b></div></div><div class="skills"></div><div class="pass"></div><em></em>';
+   card.innerHTML='<div class="face"><img src="faces/'+c.id+'.png?v=26"><div class="life"><i></i><b></b></div></div><div class="skills"></div><div class="pass"></div><em></em>';
    for(let k=1;k<=5;k++){
     let a=document.createElement('div');a.title=k===5?'패시브':k+'번 스킬';
     a.dataset.char=c.id;a.style.backgroundImage='url(icons/'+c.id+'-'+k+'.png)';
