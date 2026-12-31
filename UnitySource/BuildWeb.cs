@@ -1,3 +1,4 @@
+using System.Linq;
 using System.IO;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
@@ -7,6 +8,51 @@ using UnityEngine.SceneManagement;
 
 public static class BuildWeb
 {
+    static GameObject[] ImportArena(Scene destination,string name){
+        var scene=EditorSceneManager.OpenScene("Assets/Arena27/BG/unity/PvP/"+name+".unity",OpenSceneMode.Additive);
+        var roots=System.Array.FindAll(scene.GetRootGameObjects(),r=>r.activeSelf);
+        var nav=roots.SelectMany(o=>o.GetComponentsInChildren<MeshFilter>(true)).First(m=>m.name.ToLower()=="navi");
+        var center=nav.transform.TransformPoint(nav.sharedMesh.bounds.center);
+        var materials=new System.Collections.Generic.Dictionary<Material,Material>();
+        var parent=new GameObject(name+"_Stage");
+        SceneManager.MoveGameObjectToScene(parent,scene);
+        foreach(var root in roots){
+            foreach(var animator in root.GetComponentsInChildren<Animator>(true))animator.enabled=false;
+            foreach(var l in root.GetComponentsInChildren<Light>(true)) l.enabled=false;
+            foreach(var r in root.GetComponentsInChildren<Renderer>(true)){
+                if(r.transform==nav.transform||r is ParticleSystemRenderer||r.name.Contains("NoneLight")||r.name.ToLower().Contains("collision")){
+                    r.enabled=false;continue;
+                }
+                var mats=r.sharedMaterials;
+                for(int i=0;i<mats.Length;i++){
+                    var original=mats[i];if(!original)continue;
+                    if(!materials.TryGetValue(original,out var mat)){
+                        var serialized=new SerializedObject(original);
+                        var list=serialized.FindProperty("m_SavedProperties.m_TexEnvs");
+                        Texture tex=null;
+                        for(int j=0;j<list.arraySize;j++){
+                            var pair=list.GetArrayElementAtIndex(j);
+                            var value=pair.FindPropertyRelative("second.m_Texture").objectReferenceValue as Texture;
+                            if(value&&(!tex||pair.FindPropertyRelative("first").stringValue=="_MainTex"))tex=value;
+                        }
+                        mat=new Material(Shader.Find("Unlit/Transparent Cutout"));
+                        mat.mainTexture=tex;mat.SetFloat("_Cutoff",.25f);
+                        AssetDatabase.CreateAsset(mat,"Assets/Arena27/"+name+"_"+materials.Count+".mat");
+                        materials.Add(original,mat);
+                    }
+                    mats[i]=mat;
+                }
+                r.sharedMaterials=mats;
+            }
+            root.transform.SetParent(parent.transform,false);
+        }
+        parent.transform.position=-center*.72f+new Vector3(0,-3.7845564f,0);
+        parent.transform.localScale=Vector3.one*.72f;
+        parent.SetActive(false);
+        SceneManager.MergeScenes(scene,destination);
+        return new[]{parent};
+    }
+
     public static void Build()
     {
         const string scenePath = "Assets/Scenes/Defense.unity";
@@ -29,6 +75,10 @@ public static class BuildWeb
         var game=root.AddComponent<DefenseGame>();
         game.guildRoots=guild;
         game.roundRoots=round;
+        game.gardenRoots=ImportArena(scene,"pvp_Arena_A01");
+        game.goldRoots=ImportArena(scene,"PVP_BurningForest_A01");
+        game.forestRoots=ImportArena(scene,"Pvp_Dark_01");
+        SceneManager.SetActiveScene(scene);
         foreach(var go in scene.GetRootGameObjects()){
             foreach(var camera in go.GetComponentsInChildren<Camera>(true))camera.enabled=false;
             foreach(var t in go.GetComponentsInChildren<Transform>(true))GameObjectUtility.RemoveMonoBehavioursWithMissingScript(t.gameObject);

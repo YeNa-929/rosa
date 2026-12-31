@@ -23,7 +23,7 @@ public class DefenseGame : MonoBehaviour
     Unit[] units;
     Character[] pool;
     GameObject lineup;
-    public GameObject[] guildRoots,roundRoots;
+    public GameObject[] guildRoots,roundRoots,gardenRoots,goldRoots,forestRoots;
 
     void Awake(){
         units=JsonUtility.FromJson<Data>(Resources.Load<TextAsset>("BattleData").text).units;
@@ -34,9 +34,14 @@ public class DefenseGame : MonoBehaviour
         var parts=csv.Split('|'); var ids=parts[0].Split(',').Select(s=>int.TryParse(s,out int n)?n:-1).ToArray();
         if(ids.Length!=6 || ids.Take(3).Distinct().Count()!=3 || ids.Skip(3).Distinct().Count()!=3 ||
            ids.Any(id=>!pool.Any(c=>c.id==id)))return;
-        bool round=parts.Length>2&&parts[2]=="round";
-        foreach(var obj in guildRoots)obj.SetActive(!round);
-        foreach(var obj in roundRoots)obj.SetActive(round);
+        string map=parts.Length>2?parts[2]:"guild";
+        if(map!="round"&&map!="garden"&&map!="gold"&&map!="forest")map="guild";
+        bool round=map!="guild";
+        foreach(var obj in guildRoots)obj.SetActive(map=="guild");
+        foreach(var obj in roundRoots)obj.SetActive(map=="round");
+        foreach(var obj in gardenRoots)obj.SetActive(map=="garden");
+        foreach(var obj in goldRoots)obj.SetActive(map=="gold");
+        foreach(var obj in forestRoots)obj.SetActive(map=="forest");
         Duel.Round=round;
         float startX=round?4.45f:5.3f,startZ=round?2.85f:3.45f;
         var next=new GameObject("Teams");
