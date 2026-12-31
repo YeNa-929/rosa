@@ -23,7 +23,19 @@ public partial class Duel : MonoBehaviour {
   public float Def=>Mathf.Max(.05f,(1-Mod("confusion"))*(1-Mod("charm"))*(1-Mod("imprison"))*(Mod("all_panic")>0?.7f:1))*defense*(1+Mod("def"))/(1+Mod("break"));
   public float hp=150,shield,until; public float[] cd=new float[5];
   public Vector3 pos=>t.position;
-  public void Play(string n){if(anim[n]!=null&&!anim.IsPlaying(n))anim.CrossFade(n,.1f);}
+  public float hitEnd;
+  public void React(){
+   if(gray||hp<=0||Time.time<hitEnd||anim["hit"]==null)return;
+   if(float.IsInfinity(until)&&Mod("stun")>0&&Mod("pause")+Mod("charm")==0)return;
+   var hit=anim["hit"];hit.speed=1;hit.time=0;hit.wrapMode=WrapMode.Once;
+   hitEnd=Time.time+Mathf.Max(.08f,hit.length-.06f);
+   anim.CrossFade("hit",.045f);
+  }
+  public void Play(string n){
+   if(anim[n]==null)return;
+   if(n=="idle"||n=="walk"||n=="run"||n=="wait")anim[n].wrapMode=WrapMode.Loop;
+   if(!anim.IsPlaying(n))anim.CrossFade(n,.08f);
+  }
  }
  public static bool Round;
  public static float FloorY=>Round ? -3.7845564f : 0f;
@@ -265,6 +277,7 @@ public partial class Duel : MonoBehaviour {
  }
  void Hurt(Fighter v,float p){
   p*=1+v.Mod("imprison")+v.Mod("pause")+(v.Mod("fear")>0?.25f:0); 
+  if(p>v.shield&&v.Still&&!v.Panic&&v.Mod("stone")==0)v.React();
   v.hp=Mathf.Max(0,v.hp-Mathf.Max(0,p-v.shield));v.shield=Mathf.Max(0,v.shield-p);
   if(v.hp==0){Stone(v,false);ClearVisuals(v);DuelAudio(v.index,"die",2,0,0);v.anim.Stop();v.Play("die");}
  }

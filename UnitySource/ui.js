@@ -19,22 +19,6 @@ function paintHUD(d){
  d.hp.forEach((hp,i)=>{
   const u=$('unit'+i),n=Math.ceil(hp/1.5)+'%',s=d.units[i];
   u.classList.toggle('dead',!hp);u.querySelector('i').style.width=n;u.querySelector('b').textContent=n;
-  const bar=document.querySelectorAll('.tag')[i];
-  const flags=hp?s.flags.split(','):[];
-  const effect=['stone','pause','charm','stun','confusion','fright','imprison','all_panic','fear'].find(k=>flags.includes(k))||'';
-  if(bar&&bar.dataset.effect!==effect){
-   bar.dataset.effect=effect;
-   bar.querySelector('.statusMark')?.remove();
-   if(effect){
-    const mark=document.createElement('b');
-    mark.className='statusMark';
-    mark.title=statusNames[effect];
-    if(['fright','stun','all_panic','fear','confusion'].includes(effect)){
-     const img=new Image();img.src='status24/'+effect+'.png';img.alt=mark.title;mark.append(img);
-    }else mark.textContent=mark.title;
-    bar.append(mark);
-   }
-  }
   u.querySelector('em').textContent=s.flags.split(',').map(k=>statusNames[k]).join(' ');
   u.querySelectorAll('.skills div').forEach((a,j)=>{
    a.textContent=s.cd[j]||'';a.classList.toggle('casting',j+1===s.active);

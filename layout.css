@@ -25,9 +25,3 @@
 @media(orientation:portrait){#audioToggle{left:8px;bottom:3px;transform:none;padding:5px 9px}}
 .defenseInfo,#scoreNote{font-size:13px;color:#e8d4ae}
 
-.tag .statusMark{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);white-space:nowrap;font:bold 11px/1.3 system-ui;color:white;text-shadow:0 1px 2px #000,0 0 4px #000;background:#10101edb;padding:1px 4px;border-radius:3px}
-.tag .statusMark:has(img){background:none;padding:0}
-.tag .statusMark img{display:block;width:24px;height:24px;filter:drop-shadow(0 1px 2px #170d26) drop-shadow(0 0 1px #000)}
-.tag[data-effect=all_panic] img{filter:brightness(1.8) drop-shadow(0 0 1px white)}
-.tag[data-effect=stun] img{animation:stunSpin 2s linear infinite}
-@keyframes stunSpin{to{transform:rotate(360deg)}}

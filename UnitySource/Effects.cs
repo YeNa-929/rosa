@@ -3,8 +3,9 @@ using System.Linq;
 using System.Runtime.InteropServices;
 public partial class Duel {
  [System.Serializable] class Status {
-  public int active; public bool stone,walking; public string visual; public float x,z; public int[] cd;public string flags;
+  public string motion; public float phase; public int active; public bool stone,walking; public string visual; public float x,z; public int[] cd;public string flags;
   public Status(Fighter f){
+   if(!f.gray)foreach(AnimationState a in f.anim)if(a.enabled&&a.weight>.5f){motion=a.name;phase=a.normalizedTime;break;}
    x=f.pos.x;z=f.pos.z;stone=f.gray;walking=f.anim.enabled&&(f.anim.IsPlaying("walk")||f.anim.IsPlaying("run"));
    visual=string.Join(",",f.visuals.Where(v=>v.Value&&v.Value.activeInHierarchy).Select(v=>v.Key));
    active=f.hp>0?f.active:0;
@@ -45,7 +46,9 @@ public partial class Duel {
   }
   if(f.gray)return true;
   if(f.Still||f.Panic&&f.Rooted){
-   if(!float.IsInfinity(f.until))f.Play("idle");
+   if(Time.time<f.hitEnd&&f.anim.IsPlaying("hit"))return true;
+   if(!float.IsInfinity(f.until)||!f.anim.isPlaying||f.Mod("pause")+f.Mod("charm")>0)
+    f.Play(f.anim["idle"]!=null?"idle":"wait");
    return true;
   }
   if(!f.Panic)return false;
@@ -71,8 +74,8 @@ public partial class Duel {
   var prefab=Resources.Load<GameObject>("Effects/1 project/prefab09/common_buff/debuff_"+name);
   if(!prefab)return;
   if(t.visuals.TryGetValue(name,out var old)&&old)Destroy(old);
-  bool head=name=="panic"||name=="stun"||name=="fear"||name=="confusion"||name=="all_panic";
-  var go=Instantiate(prefab,t.pos+Vector3.up*(head?2.65f:0f),Quaternion.identity);
+
+  var go=Instantiate(prefab,t.pos,Quaternion.identity);
   go.transform.SetParent(t.t,true);
   t.visuals[name]=go;
   float duration=Mathf.Max(.5f,seconds);
@@ -103,7 +106,7 @@ public partial class Duel {
     float amount=Mathf.Clamp(Mathf.Abs(e.amount),.1f,1);
     void Set(string key){t.states[key]=(Time.time+Mathf.Max(.5f,e.seconds),amount,good);}
     switch(k){
-     case "Stun":case "Fear":case "Confusion":case "All_Panic":case "Imprison":case "pause":
+     case "Imprison":case "pause":
       StatusVisual(t,k.ToLowerInvariant(),e.seconds);break;
     }
     switch(k){
@@ -118,7 +121,7 @@ public partial class Duel {
      case "Debuff_Atk":case "DeBuff_Damage":case "Blind":Set("weak");break;
      case "Fright":case "Confusion":
       t.threat=f;t.turn=0;Set(k.ToLowerInvariant());
-      if(k=="Fright")StatusVisual(t,"panic",e.seconds);break;
+      break;
      case "Petrification":Set("stone");Stone(t,true);break;
      case "Charm":t.states["charm"]=(Time.time+e.seconds,.5f,false);StatusVisual(t,"chram",e.seconds);break;
      case "pause":t.nextTick=Time.time+1;Set(k);break;
@@ -133,6 +136,7 @@ public partial class Duel {
      case "Shield":case "Barrier":t.shield=15*amount;Set("shield");break;
      default:continue;
     }
+    if(k=="Stun"||k=="Charm"||k=="pause")t.React();
    }
   }
  }
