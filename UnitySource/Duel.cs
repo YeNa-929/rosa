@@ -6,6 +6,7 @@ public partial class Duel : MonoBehaviour {
  [DllImport("__Internal")] static extern void DuelAudio(int index,string motion,int phase,int skill,float duration);
  [DllImport("__Internal")] static extern void DefenseEvent(string json);
  public class Fighter {
+  public readonly System.Collections.Generic.Dictionary<string,GameObject> visuals=new System.Collections.Generic.Dictionary<string,GameObject>();
   public Transform t; public Animation anim; public DefenseGame.Unit data;
   public int team,slot,index,active,nextSkill=1;
   public float retreat,approach,attack,defense,life;
@@ -253,7 +254,7 @@ public partial class Duel : MonoBehaviour {
   if(v.Mod("shield")==0)v.shield=0; if(v.hp<=0||v.Mod("immune")>0&&f.Mod("pierce")==0)return;
   p*=360/(v.life*v.Def); 
   v.hp=Mathf.Max(0,v.hp-Mathf.Max(0,p-v.shield));v.shield=Mathf.Max(0,v.shield-p);
-  if(v.hp==0){DuelAudio(v.index,"die",2,0,0);v.anim.Stop();v.Play("die");}
+  if(v.hp==0){ClearVisuals(v);DuelAudio(v.index,"die",2,0,0);v.anim.Stop();v.Play("die");}
  }
  IEnumerator Field(Fighter f,Vector3 center,float radius,float power){
   int team=f.team;
