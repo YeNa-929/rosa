@@ -39,12 +39,12 @@
 #enemy article,#posts details{background:#fff8e6;border:1px solid #cab284;color:var(--ink);box-shadow:0 2px 5px #392a1520}
 #enemy .score{color:#92372c}
 #result{padding:22px 16px;border:3px double #cda354;border-radius:18px;width:min(425px,94vw);box-shadow:0 18px 60px #0008;cursor:default}
-#result::backdrop{background:#0f1023b8;backdrop-filter:blur(4px)}
+#result::backdrop{background:#241a15b8;backdrop-filter:blur(4px)}
 #result small,#result h2{color:var(--a)}#result h2{font:900 38px system-ui;margin:0 0 15px}
-#versus>div{width:48%;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:8px;background:#273749;border-radius:9px;color:white}
+#versus>div{width:48%;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:8px;background:#574337;border-radius:9px;color:white}
 #versus>div+div{background:#642f38}#versus strong{grid-column:1/-1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:5px}
 #result #scoreNote{font-size:13px;color:#735541}#again{width:100%;margin-bottom:10px}
-#result .return button{background:#292940;color:#ffeac7;flex:1}
+#result .return button{background:#5e473a;color:#ffeac7;flex:1}
 @media(max-width:760px){
 #pick{padding-left:10px;padding-right:10px}
 .banner{padding:12px 16px;margin-top:7px}.banner:after{left:32%}
@@ -62,28 +62,36 @@
 #pick #list button:focus-visible,#pick footer button:focus-visible{outline:3px solid #ffcd65;outline-offset:2px}
 #pick header .banner small{color:#ffe197!important}
 @font-face{font-family:Jua;src:url("fonts/Jua-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
-#pick,#result{background:#f6f2e9;--ink:#283042}
+#pick,#result{background:#faf5e9;--ink:#392c24}
 #pick :is(h1,button,select),#pick #list button,#pick #slots button,#pick #config,#result :is(button,h2,strong),#pick nav button,#names,#pick .banner small,#enemy strong{font-family:Jua,system-ui;font-weight:400;letter-spacing:0}
-#pick .banner{border-radius:24px 24px 0 0;box-shadow:none;background:#24324a}
+#pick .banner{border-radius:24px 24px 0 0;box-shadow:none;background:#49332b}
 #pick .banner:after{background:url(share16.png) left 43% / 160% auto no-repeat;left:44%;border-radius:72px 0 0 0}
 #pick .banner h1{font-size:clamp(29px,4vw,45px);text-shadow:none}
 #pick .banner small{font-size:14px}
-#pick nav{background:#24324a;padding:6px;gap:5px;border:0;border-radius:0 0 19px 19px}
+#pick nav{background:#49332b;padding:6px;gap:5px;border:0;border-radius:0 0 19px 19px}
 #pick nav button{color:#f8f1e7;font-size:16px;padding:9px;border-radius:14px}
 #pick button,#result button,#pick :is(input,select,textarea),#options,#enemy article,#posts details{border-radius:16px}
 #pick nav button.on,#pick #save,#pick #config.on,#pick #go,#result #again,#enemy article button{background:#ae483c;color:#fff;border:0;box-shadow:none}
 #pick #go{background:#ffd17a;color:#342614}
-#pick #list button{border:2px solid #e4dfd6;border-radius:19px;background:#fff;color:#26344b;box-shadow:0 2px 3px #34394e0c;font-size:clamp(13px,2vw,16px);padding-bottom:8px}
-#list button span,#list button:nth-child(n+22) span{background:#e6e1ee;border:none;border-radius:16px;margin:3px 3px 7px}
-#list button:nth-child(n+22) span{background:#d8e8e5}
+#pick #list button{border:2px solid #deceb5;border-radius:19px;background:#fff;color:#46352c;box-shadow:0 2px 3px #34394e0c;font-size:clamp(13px,2vw,16px);padding-bottom:8px}
+#list button span,#list button:nth-child(n+22) span{background:#eee1ce;border:none;border-radius:16px;margin:3px 3px 7px}
+#list button:nth-child(n+22) span{background:#e1e6d6}
 #pick #list button.on{background:#ae483c;color:#fff;border-color:#ae483c;box-shadow:none}
 #list button.on:after{border-radius:0 0 16px 0;background:#ae483c}
-#pick footer{background:#24324a;border:0;border-radius:22px 22px 0 0;box-shadow:0 -3px 15px #26344b20}
-#pick #slots button{background:#34435c;border:1px solid #647691;border-radius:13px;color:#fff}
+#pick footer{background:#49332b;border:0;border-radius:22px 22px 0 0;box-shadow:0 -3px 15px #46352c20}
+#pick #slots button{background:#684b3e;border:1px solid #927260;border-radius:13px;color:#fff}
 #pick #slots span{font-size:12px}#slots img{border-radius:8px}
 #result{border-radius:26px;border:0}#versus>div{border-radius:16px}
-#pick #config,#pick #refresh,#pick #compose button{background:#34435c;color:white;box-shadow:none}
+#pick #config,#pick #refresh,#pick #compose button{background:#684b3e;color:white;box-shadow:none}
 #pick #config,#pick .actions button,#result button{font-size:15px}
 @media(max-width:460px){#pick .banner{padding-left:14px}#pick .banner h1{font-size:25px}#pick .banner:after{left:46%}#pick #slots span{font-size:11px}#pick #config{font-size:13px;padding:7px}}
 #pick nav button.on,#pick #save,#pick #config.on,#result #again,#enemy article button{background:linear-gradient(#c45545,#98372d);box-shadow:inset 0 1px #ffffff40,0 2px #712c25}
 #pick #go{background:linear-gradient(#ffeaa0,#eeb557);color:#3d2414;border:1px solid #f3d089;box-shadow:0 2px #a16a29}
+
+#pick #clearTeam{border-color:#b39072}
+#pick #slots button:disabled{color:#ffeacb;border-color:#c09b77}
+#pick :is(input,select,textarea):focus{outline:2px solid #b87942}
+#pick #list button.on{background:#a74533;border-color:#a74533}
+#pick #list button.on span{background:#f6dfbb}
+#pick nav button{color:#fff3dc}
+#pick #list button:not(.on):hover{border-color:#b68d62}
