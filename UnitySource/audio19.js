@@ -1,5 +1,14 @@
 (() => {
  const bank=window.duelBank, buffers=new Map(),last=new Map();
+ const active=new Set();
+ let generation=0;
+ function stopAll(){
+  for(const src of active){try{src.stop()}catch{}}
+  active.clear();
+ }
+ document.addEventListener('visibilitychange',()=>{
+  if(ctx&&!ended)(document.hidden?ctx.suspend():ctx.resume()).catch(()=>{});
+ });
  const button=document.getElementById('audioToggle');
  let ctx,master,party=[],enabled=localStorage.rosaAudio!=='off',ended=false,voiceUntil=0,fxCount=0;
  function label(){
@@ -20,9 +29,9 @@
  }
  async function play(key,level,index,voice=false,loop=false,delay=0){
   if(!key||!ctx||ended||(!enabled&&!loop))return;
-  const when=ctx.currentTime+delay;
+  const match=generation,when=ctx.currentTime+delay;
   const buf=await get(key);
-  if(!buf||ended||(!loop&&ctx.currentTime-when>.45))return;
+  if(match!==generation||!buf||ended||(!loop&&ctx.currentTime-when>.45))return;
   const t=Math.max(ctx.currentTime,when);
   if(!loop){
    if(voice&&t<voiceUntil||!voice&&fxCount>=9||t-(last.get(key)??-10)<.105)return;
@@ -35,14 +44,21 @@
   if(!loop&&ctx.createStereoPanner){
    const pan=ctx.createStereoPanner();pan.pan.value=index<3?-.22:.22;gain.connect(pan).connect(master);
   }else gain.connect(master);
-  src.onended=()=>{if(!loop&&!voice)fxCount--;src.disconnect();gain.disconnect()};
+  active.add(src);
+  src.onended=()=>{active.delete(src);if(match===generation&&!loop&&!voice)fxCount--;src.disconnect();gain.disconnect()};
   src.start(t);
  }
  window.startDuelSound=(players,arena)=>{
   try{
-   ctx=new (window.AudioContext||window.webkitAudioContext)();
+   const match=++generation;
+   stopAll();ended=false;voiceUntil=fxCount=0;last.clear();
+   if(!ctx||ctx.state==='closed'){
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
    master=ctx.createGain();master.gain.value=enabled?.82:0;
    master.connect(ctx.createDynamicsCompressor()).connect(ctx.destination);
+   }
+   master.gain.cancelScheduledValues(ctx.currentTime);
+   master.gain.value=enabled?.82:0;
    ctx.resume().catch(()=>{});
    party=players.map(p=>bank[p.id]);
    play(bank[arena],.24,0,false,true);
@@ -57,10 +73,10 @@
     c.voices.forEach(k=>queue.add(k));if(c.die)queue.add(c.die);
    }
    const list=[...queue];
-   async function warm(){while(list.length&&!ended)await get(list.shift())}
+   async function warm(){while(match===generation&&list.length&&!ended)await get(list.shift())}
    for(let i=0;i<4;i++)warm();
    play(party[0]?.voices[0],.65,0,true);
-   document.addEventListener('visibilitychange',()=>{if(ctx&&!ended)(document.hidden?ctx.suspend():ctx.resume()).catch(()=>{})});
+
   }catch(e){console.warn('Audio unavailable',e)}
  };
  window.duelAudio=(i,motion,phase,k,duration)=>{
@@ -74,6 +90,8 @@
  };
  window.endDuelSound=()=>{
   ended=true;
+  const match=generation;
+  setTimeout(()=>{if(ended&&generation===match)stopAll()},1500);
   if(ctx&&master)master.gain.setTargetAtTime(0,ctx.currentTime+.35,.27);
  };
 })();

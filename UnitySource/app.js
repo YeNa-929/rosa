@@ -192,7 +192,7 @@ async function load(){
   players=team.slice();
   if(enemy)players.push(...enemy.ids.map(id=>roster.find(c=>c.id===id)));
   while(players.length<6)players.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
-  window.startDuelSound?.(players,arena==='guild'?'guild':'round');
+  window.startDuelSound?.(players,arena);
   mountHUD(players,$('nick').value.trim()||'아군',enemy?.name||'상대팀');
   engine.SendMessage('DefenseGame','SetTeams',players.map(c=>c.id).join(',')+'|'+order()+(enemy?enemy.order:'301')+'|'+arena);
   $('go').disabled=true;
