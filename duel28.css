@@ -74,8 +74,8 @@
 #pick nav button.on,#pick #save,#pick #config.on,#pick #go,#result #again,#enemy article button{background:#ae483c;color:#fff;border:0;box-shadow:none}
 #pick #go{background:#ffd17a;color:#342614}
 #pick #list button{border:2px solid #deceb5;border-radius:19px;background:#fff;color:#46352c;box-shadow:0 2px 3px #34394e0c;font-size:clamp(13px,2vw,16px);padding-bottom:8px}
-#list button span,#list button:nth-child(n+22) span{background:#eee1ce;border:none;border-radius:16px;margin:3px 3px 7px}
-#list button:nth-child(n+22) span{background:#e1e6d6}
+#list button span,#list button:nth-child(n+22) span{background:#b49a92;box-shadow:inset 0 0 0 1px #50382d29;border:none;border-radius:16px;margin:3px 3px 7px}
+#list button:nth-child(n+22) span{background:#92a69c}
 #pick #list button.on{background:#ae483c;color:#fff;border-color:#ae483c;box-shadow:none}
 #list button.on:after{border-radius:0 0 16px 0;background:#ae483c}
 #pick footer{background:#49332b;border:0;border-radius:22px 22px 0 0;box-shadow:0 -3px 15px #46352c20}
@@ -92,6 +92,6 @@
 #pick #slots button:disabled{color:#ffeacb;border-color:#c09b77}
 #pick :is(input,select,textarea):focus{outline:2px solid #b87942}
 #pick #list button.on{background:#a74533;border-color:#a74533}
-#pick #list button.on span{background:#f6dfbb}
+#pick #list button.on span{background:#e4b16e}
 #pick nav button{color:#fff3dc}
 #pick #list button:not(.on):hover{border-color:#b68d62}
