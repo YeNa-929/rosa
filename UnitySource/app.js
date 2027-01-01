@@ -31,12 +31,12 @@ async function load(){
  async function record(d,result){
   if(!d?.revision||![1,2].includes(result))return;
   const entry={revision:d.revision,match:crypto.randomUUID(),result};
-  const note=$('scoreNote');
+  const note=$('scoreNote');note.dataset.match=entry.match;
   try{
    localStorage.setItem('rosaPending:'+entry.match,JSON.stringify(entry));
    note.textContent='등록 덱 전적 저장 중…';
-   note.textContent=await submitResult(entry)?d.name+' 덱 · '+(result===1?'1패':'1승')+' 추가':'재등록된 덱이라 전적에서 제외했습니다.';
-  }catch{note.textContent='전적 저장 대기 중 · 재접속 시 재시도합니다.'}
+   const ok=await submitResult(entry);if(note.dataset.match!==entry.match)return;note.textContent=ok?d.name+' 덱 · '+(result===1?'1패':'1승')+' 추가':'재등록된 덱이라 전적에서 제외했습니다.';
+  }catch{if(note.dataset.match!==entry.match)return;note.textContent='전적 저장 대기 중 · 재접속 시 재시도합니다.'}
  }
  const pending=Object.keys(localStorage).filter(k=>k.startsWith('rosaPending:')).map(k=>read(k,null)).filter(Boolean);
  if(!api.write)$('save').textContent='대전 링크 복사';
@@ -93,7 +93,19 @@ async function load(){
  const update=()=>{
   document.querySelectorAll('#tactics label').forEach((l,i)=>l.firstChild.textContent=(team[i]?.name||((i+1)+'번'))+' ');
   $('save').disabled=team.length!==3;
-  $('names').textContent=team.map(c=>c.name).join(' · ')||'0 / 3';
+  $('names').textContent=team.length+' / 3';
+  $('clearTeam').disabled=!team.length;
+  $('slots').replaceChildren();
+  for(let i=0;i<3;i++){
+   const c=team[i],b=document.createElement('button');
+   b.disabled=!c;b.setAttribute('aria-label',c?c.name+' 제외':(i+1)+'번 빈자리');
+   b.innerHTML='<i>'+(i+1)+'</i>'+(c?'<img src="faces/'+c.id+'.png?v=26" alt=""><span>'+c.name+'</span><b>×</b>':'<span>빈자리</span>');
+   b.onclick=()=>{edited=true;team.splice(i,1);update()};$('slots').append(b);
+  }
+  document.querySelectorAll('#list button').forEach((b,i)=>{
+   const n=team.indexOf(roster[i])+1;
+   b.classList.toggle('on',!!n);b.dataset.slot=n||'';b.setAttribute('aria-pressed',String(!!n));
+  });
   $('go').disabled=!engine||team.length!==3;
  };
  update();
@@ -105,10 +117,24 @@ async function load(){
   b.onclick=()=>{
    if(team.includes(c))team=team.filter(x=>x!==c);
    else if(team.length<3)team.push(c);
+   else { $('names').textContent='한 명을 빼주세요';return; }
    b.classList.toggle('on',team.includes(c));update();
   };
   b.classList.toggle('on',team.includes(c));$('list').append(b);
  }
+ update();
+ $('config').onclick=()=>{const box=$('options');box.hidden=!box.hidden;$('config').classList.toggle('on',!box.hidden)};
+ $('findUnit').oninput=e=>{
+  const value=e.target.value.replace(/\s/g,'').toLowerCase();let count=0;
+  document.querySelectorAll('#list button').forEach((b,i)=>{b.hidden=!roster[i].name.replace(/\s/g,'').toLowerCase().includes(value);if(!b.hidden)count++});
+  $('emptySearch').hidden=!!count;
+ };
+ $('clearTeam').onclick=()=>{
+  team=[];edited=true;$('notice').textContent='';$('nick').value='';
+  document.querySelectorAll('#tactics select').forEach(s=>s.selectedIndex=0);
+  $('findUnit').value='';$('findUnit').dispatchEvent(new Event('input'));
+  document.querySelector('nav [data-view="roster"]').click();update();
+ };
  let mine=[];
  function showMine(rows){
   mine=rows.filter(valid);
@@ -141,6 +167,18 @@ async function load(){
  }
  $('go').onclick=()=>fight(null);
  let started=false;
+ function resetMatch(){
+  if($('result').open)$('result').close();
+  document.querySelectorAll('.tag').forEach(el=>el.remove());
+  window.markUnit=null;$('blue').replaceChildren();$('red').replaceChildren();
+  $('hud').hidden=true;$('pick').hidden=false;started=finished=false;
+  $('scoreNote').dataset.match='';$('scoreNote').textContent='';update();
+ }
+ function back(view){resetMatch();document.querySelector('nav [data-view="'+view+'"]').click()}
+ $('editDeck').onclick=()=>back('roster');$('otherDeck').onclick=()=>back('opponents');
+ $('result').oncancel=e=>{e.preventDefault();back('roster')};
+ $('again').onclick=()=>{resetMatch();fight(opponent)};
+ 
  function fight(enemy){
   if(started)return;
   if(!engine||team.length!==3){$('count').textContent=team.length!==3?'팀 편성에서 세 명을 먼저 선택하세요.':'게임 로딩 중입니다.';return;}
@@ -160,11 +198,21 @@ async function load(){
   $('go').disabled=true;
  };
  window.addEventListener('defense-event',({detail:d})=>{
+  if(!started)return;
   $('pick').hidden=true;$('hud').hidden=false;
   paintHUD(d);
   if(d.result&&!finished){
    finished=true;window.endDuelSound?.();record(opponent,d.result);
    $('result').querySelector('h2').textContent=['','승리','패배','무승부'][d.result];
+   $('versus').replaceChildren();
+   for(let i=0;i<2;i++){
+    const group=document.createElement('div'),title=document.createElement('strong');
+    title.textContent=i?opponent?.name||'무작위 상대':$('nick').value.trim()||'내 팀';
+    group.append(title);
+    for(const c of players.slice(i*3,i*3+3)){const img=new Image();img.src='faces/'+c.id+'.png?v=26';img.alt=c.name;group.append(img)}
+    $('versus').append(group);
+   }
+   $('again').textContent=opponent?'같은 덱과 재대전':'새 상대와 대전';
    $('result').showModal();
   }
  });
