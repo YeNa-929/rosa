@@ -63,6 +63,7 @@
 #pick header .banner small{color:#ffe197!important}
 @font-face{font-family:Jua;src:url("fonts/Jua-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
 #pick,#result{background:#faf5e9;--ink:#392c24}
+#pick{background:#ded6c7}
 #pick :is(h1,button,select),#pick #list button,#pick #slots button,#pick #config,#result :is(button,h2,strong),#pick nav button,#names,#pick .banner small,#enemy strong{font-family:Jua,system-ui;font-weight:400;letter-spacing:0}
 #pick .banner{border-radius:24px 24px 0 0;box-shadow:none;background:#49332b}
 #pick .banner:after{background:url(share16.png) left 43% / 160% auto no-repeat;left:44%;border-radius:72px 0 0 0}
